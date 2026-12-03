@@ -206,12 +206,19 @@ class SoalTeori extends BaseController
 
     public function buka_kunci($id_siswa)
     {
-        $db = \Config\Database::connect();
         $id_event = session()->get('active_event_id');
 
-        $db->table('nilai_teori')
-            ->where(['id_siswa' => $id_siswa, 'id_event' => $id_event])
-            ->update(['is_locked' => 0]);
+        $exam = new \App\Libraries\ExamSecurity();
+        if ($exam->ready() && $id_event) {
+            // Buka kunci lewat ExamSecurity: nilai_teori.is_locked = 0 dan sesi lama
+            // ditandai digantikan, sehingga siswa dapat sesi baru dengan waktu penuh.
+            $exam->reopen((int) $id_siswa, (int) $id_event);
+        } else {
+            $db = \Config\Database::connect();
+            $db->table('nilai_teori')
+                ->where(['id_siswa' => $id_siswa, 'id_event' => $id_event])
+                ->update(['is_locked' => 0]);
+        }
 
         return redirect()->back()->with('success', 'Ujian siswa berhasil dibuka kembali.');
     }

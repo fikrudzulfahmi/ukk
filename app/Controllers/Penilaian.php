@@ -399,6 +399,27 @@ class Penilaian extends BaseController
             ->orderBy('s.nama_siswa', 'ASC')
             ->get()->getResultArray();
 
+        // Pelanggaran tercatat server (ujian_log) — hanya kalau skema ujian sudah ada.
+        $exam = new \App\Libraries\ExamSecurity();
+        if ($exam->ready()) {
+            $log = $db->table('ujian_log ul')
+                ->select('ul.id_siswa, COUNT(*) AS jumlah, MAX(ul.created_at) AS terakhir')
+                ->where('ul.id_siswa IN (SELECT id_siswa FROM penjadwalan WHERE id_event = ' . (int) $id_event . ')', null, false)
+                ->groupBy('ul.id_siswa')
+                ->get()->getResultArray();
+
+            $peta = [];
+            foreach ($log as $l) {
+                $peta[(int) $l['id_siswa']] = $l;
+            }
+
+            foreach ($siswa as &$row) {
+                $row['pelanggaran']     = isset($peta[(int) $row['id_siswa']]) ? (int) $peta[(int) $row['id_siswa']]['jumlah'] : 0;
+                $row['pelanggaran_at']  = $peta[(int) $row['id_siswa']]['terakhir'] ?? null;
+            }
+            unset($row);
+        }
+
         return view('admin/nilai_teori', [
             'title' => 'Input Nilai Teori',
             'siswa' => $siswa

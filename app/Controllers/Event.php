@@ -26,7 +26,7 @@ class Event extends BaseController
     // Prosedur Simpan Baru
     public function store()
     {
-        $this->eventModel->insert([
+        $this->eventModel->insert(array_merge([
             'nama_event'      => $this->request->getPost('nama_event'),
             'ketua'           => $this->request->getPost('ketua'),
             'tahun_pelajaran' => $this->request->getPost('tahun_pelajaran'),
@@ -34,22 +34,46 @@ class Event extends BaseController
             'kapasitas_sesi'  => $this->request->getPost('kapasitas_sesi'),
             'is_teori'        => $this->request->getPost('is_teori'), // <-- Tambahan baru
             'is_active'       => 0
-        ]);
+        ], $this->examFields()));
         return redirect()->to('/event')->with('success', 'Event baru berhasil ditambahkan.');
     }
 
     // Prosedur Update Data
     public function update($id)
     {
-        $this->eventModel->update($id, [
+        $this->eventModel->update($id, array_merge([
             'nama_event'      => $this->request->getPost('nama_event'),
             'ketua'           => $this->request->getPost('ketua'),
             'tahun_pelajaran' => $this->request->getPost('tahun_pelajaran'),
             'tanggal_mulai'   => $this->request->getPost('tanggal_mulai'),
             'kapasitas_sesi'  => $this->request->getPost('kapasitas_sesi'),
             'is_teori'        => $this->request->getPost('is_teori'), // <-- Tambahan baru
-        ]);
+        ], $this->examFields()));
         return redirect()->to('/event')->with('success', 'Data event berhasil diperbarui.');
+    }
+
+    /**
+     * Pengaturan keamanan ujian. Hanya dikirim kalau kolomnya sudah ada,
+     * supaya form tetap jalan sebelum patch SQL dijalankan di hosting.
+     */
+    protected function examFields(): array
+    {
+        $db = \Config\Database::connect();
+        if (!$db->fieldExists('durasi_teori', 'events')) {
+            return [];
+        }
+
+        $angka = static function ($v, $min, $max, $default) {
+            $v = (int) $v;
+            return ($v < $min || $v > $max) ? $default : $v;
+        };
+
+        return [
+            'durasi_teori'      => $angka($this->request->getPost('durasi_teori'), 5, 300, 60),
+            'mode_ketat'        => $this->request->getPost('mode_ketat') === '1' ? 1 : 0,
+            'batas_pelanggaran' => $angka($this->request->getPost('batas_pelanggaran'), 1, 50, 5),
+            'izin_token_lama'   => $this->request->getPost('izin_token_lama') === '1' ? 1 : 0,
+        ];
     }
 
     public function activate($id)

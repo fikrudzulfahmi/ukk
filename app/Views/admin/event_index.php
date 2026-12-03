@@ -41,7 +41,10 @@
                                     data-bs-target="#modalEdit<?= $e['id_event'] ?>">
                                     <i class="bi bi-pencil"></i>
                                 </button>
-                                <a href="<?= base_url('event/activate/' . $e['id_event']) ?>" class="btn btn-sm btn-light text-success"><i class="bi bi-play-fill"></i></a>
+                                <form action="<?= base_url('event/activate/' . $e['id_event']) ?>" method="post" class="d-inline">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-light text-success" title="Aktifkan event"><i class="bi bi-play-fill"></i></button>
+                                </form>
                                 <button type="button"
                                     onclick="confirmDelete('<?= base_url('event/delete/' . $e['id_event']) ?>')"
                                     class="btn btn-sm btn-light text-danger">
@@ -94,6 +97,23 @@
                         <option value="0">Non-Aktif (Murni Praktek 100%)</option>
                     </select>
                 </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label class="form-label">Durasi Teori (menit)</label>
+                        <input type="number" name="durasi_teori" class="form-control" min="5" max="300" value="60">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Batas Pelanggaran</label>
+                        <input type="number" name="batas_pelanggaran" class="form-control" min="1" max="50" value="5">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mode Ketat</label>
+                    <select name="mode_ketat" class="form-select">
+                        <option value="0" selected>Longgar — pelanggaran hanya dicatat</option>
+                        <option value="1">Ketat — ujian terkunci saat batas tercapai</option>
+                    </select>
+                </div>
             </div>
             <div class="modal-footer border-0">
                 <button type="submit" class="btn btn-primary">Simpan Event</button>
@@ -141,6 +161,37 @@
                             <option value="0" <?= $e['is_teori'] == 0 ? 'selected' : '' ?>>Non-Aktif (Murni Praktek 100%)</option>
                         </select>
                     </div>
+                    <?php if (array_key_exists('durasi_teori', $e)): ?>
+                        <hr class="my-3 opacity-25">
+                        <p class="small fw-bold text-uppercase text-muted mb-2">Keamanan Ujian Teori</p>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="form-label">Durasi (menit)</label>
+                                <input type="number" name="durasi_teori" class="form-control" min="5" max="300"
+                                    value="<?= (int) ($e['durasi_teori'] ?? 60) ?>" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Batas Pelanggaran</label>
+                                <input type="number" name="batas_pelanggaran" class="form-control" min="1" max="50"
+                                    value="<?= (int) ($e['batas_pelanggaran'] ?? 5) ?>" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mode Ketat</label>
+                            <select name="mode_ketat" class="form-select">
+                                <option value="0" <?= (int) ($e['mode_ketat'] ?? 0) === 0 ? 'selected' : '' ?>>Longgar — pelanggaran hanya dicatat</option>
+                                <option value="1" <?= (int) ($e['mode_ketat'] ?? 0) === 1 ? 'selected' : '' ?>>Ketat — ujian terkunci saat batas tercapai</option>
+                            </select>
+                            <div class="form-text">Mode longgar disarankan: keluar layar penuh bisa terjadi karena notifikasi atau telepon.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Token Lama (md5 NISN)</label>
+                            <select name="izin_token_lama" class="form-select">
+                                <option value="0" <?= (int) ($e['izin_token_lama'] ?? 0) === 0 ? 'selected' : '' ?>>Tolak (wajib kartu baru)</option>
+                                <option value="1" <?= (int) ($e['izin_token_lama'] ?? 0) === 1 ? 'selected' : '' ?>>Izinkan (masa transisi)</option>
+                            </select>
+                        </div>
+                    <?php endif; ?>
                 </div>
                 <div class="modal-footer border-0">
                     <button type="submit" class="btn btn-primary">Simpan Perubahan</button>

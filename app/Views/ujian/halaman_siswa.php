@@ -60,6 +60,35 @@
             color: #fff;
         }
 
+        .timer-box {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-variant-numeric: tabular-nums;
+            font-size: 1.15rem;
+            font-weight: 700;
+            padding: .4rem .85rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .16);
+            border: 1px solid rgba(255, 255, 255, .28);
+        }
+
+        .timer-box.warn {
+            background: rgba(251, 191, 36, .25);
+            border-color: rgba(251, 191, 36, .6);
+        }
+
+        .timer-box.danger {
+            background: rgba(239, 68, 68, .3);
+            border-color: rgba(248, 113, 113, .7);
+            animation: pulse 1.4s infinite;
+        }
+
+        @keyframes pulse {
+            50% { opacity: .65; }
+        }
+
         .soal-card {
             border: 1px solid var(--uk-line) !important;
             border-radius: 18px !important;
@@ -106,7 +135,6 @@
             box-shadow: 0 0 0 3px rgba(5, 150, 105, .15);
         }
 
-        /* Panel Navigasi Floating (Desktop) */
         .floating-nav {
             position: fixed;
             top: 24px;
@@ -180,10 +208,27 @@
             color: #fff;
         }
 
-        /* Mobile Bottom Navigasi Soal */
+        .fs-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: rgba(15, 23, 42, .92);
+            color: #fff;
+            text-align: center;
+            backdrop-filter: blur(6px);
+        }
+
+        .fs-overlay.show {
+            display: flex;
+        }
+
         @media (max-width: 991.98px) {
             body {
-                padding-bottom: 95px;
+                padding-bottom: 110px;
             }
 
             .floating-nav {
@@ -244,20 +289,31 @@
                 <div class="exam-head__meta">
                     <i class="bi bi-person-vcard"></i> <?= esc($siswa['kelas']) ?>
                     <span class="mx-1 opacity-50">•</span>
-                    <i class="bi bi-journal-text"></i> Ujian Teori UKK TSM
+                    <i class="bi bi-journal-text"></i> Ujian Teori UKK
                 </div>
             </div>
-            <span class="exam-head__badge"><i class="bi bi-shield-lock me-1"></i> Mode Ujian Aktif</span>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="timer-box" id="timerBox"><i class="bi bi-stopwatch"></i> <span id="timer">--:--</span></span>
+                <button type="button" id="btnFullscreen" class="btn btn-sm btn-light fw-semibold">
+                    <i class="bi bi-arrows-fullscreen me-1"></i> Layar Penuh
+                </button>
+            </div>
         </div>
 
-        <!-- Floating Nav / Mobile Bottom Bar Soal -->
+        <div class="alert alert-light border d-flex align-items-start gap-2 py-2 px-3 mb-4 small" role="alert">
+            <i class="bi bi-info-circle text-success mt-1"></i>
+            <div>
+                Waktu berjalan di server dan tidak bisa direset. Jangan menutup browser sebelum menekan
+                <strong>Selesai &amp; Kunci</strong>. Jawaban tersimpan otomatis setiap kali dipilih.
+                <span class="d-block mt-1 text-muted" id="violationInfo">Pelanggaran tercatat: <?= (int) $pelanggaran ?><?= $settings['mode_ketat'] ? ' / ' . (int) $settings['batas_pelanggaran'] : '' ?></span>
+            </div>
+        </div>
+
         <div class="floating-nav">
             <h6 class="text-center mb-3 border-bottom pb-2 nav-title">Navigasi Soal</h6>
             <div class="nav-container">
                 <?php foreach ($soal as $index => $s): ?>
-                    <?php
-                    $is_answered = isset($list_jawaban[$s['id_soal']]) ? 'answered' : '';
-                    ?>
+                    <?php $is_answered = isset($jawaban[$s['id_soal']]) ? 'answered' : ''; ?>
                     <a href="#soal_<?= $index + 1 ?>" class="nav-box <?= $is_answered ?>" id="nav_<?= $s['id_soal'] ?>">
                         <?= $index + 1 ?>
                     </a>
@@ -273,15 +329,12 @@
 
                     <div class="d-grid gap-2 mt-2">
                         <?php foreach (['A', 'B', 'C', 'D'] as $opt): ?>
-                            <?php
-                            $sudah_dijawab = (isset($list_jawaban[$s['id_soal']]) && $list_jawaban[$s['id_soal']] == $opt) ? 'checked' : '';
-                            ?>
+                            <?php $sudah_dijawab = (isset($jawaban[$s['id_soal']]) && $jawaban[$s['id_soal']] == $opt) ? 'checked' : ''; ?>
                             <input type="radio" class="btn-check ajax-save"
                                 name="soal_<?= $s['id_soal'] ?>"
                                 id="q<?= $s['id_soal'] . $opt ?>"
                                 value="<?= $opt ?>"
                                 data-soal="<?= $s['id_soal'] ?>"
-                                data-siswa="<?= $siswa['id_siswa'] ?>"
                                 <?= $sudah_dijawab ?>>
                             <label class="btn option-btn text-start p-3" for="q<?= $s['id_soal'] . $opt ?>">
                                 <span class="fw-bold me-2 text-success"><?= $opt ?>.</span> <?= esc($s['opsi_' . strtolower($opt)]) ?>
@@ -293,169 +346,263 @@
         <?php endforeach; ?>
 
         <div class="p-3">
-            <button onclick="finalisasi()" class="btn btn-finish text-white w-100 py-3 shadow">
+            <button id="btnSelesai" class="btn btn-finish text-white w-100 py-3 shadow">
                 <i class="bi bi-lock-fill me-2"></i> SELESAI &amp; KUNCI JAWABAN
             </button>
         </div>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <div class="fs-overlay" id="fsOverlay">
+        <div>
+            <i class="bi bi-fullscreen-exit display-4 d-block mb-3"></i>
+            <h5 class="fw-bold mb-2">Kembali ke layar penuh</h5>
+            <p class="mb-3 small opacity-75">Ujian dijalankan dalam mode layar penuh. Tekan tombol di bawah untuk melanjutkan.</p>
+            <button type="button" class="btn btn-success px-4" id="btnResumeFs">Kembali ke Layar Penuh</button>
+        </div>
+    </div>
+
     <script>
-        $('.ajax-save').on('change', function() {
-            const input = $(this);
-            const data = {
-                id_siswa: input.data('siswa'),
-                id_soal: input.data('soal'),
-                jawaban: input.val(),
-                "<?= csrf_token() ?>": "<?= csrf_hash() ?>"
-            };
+        (function () {
+            const URL_SIMPAN  = "<?= base_url('ujian/simpan_ajax') ?>";
+            const URL_LAPOR   = "<?= base_url('ujian/lapor') ?>";
+            const URL_SELESAI = "<?= base_url('ujian/selesai') ?>";
+            const NONCE       = "<?= esc($nonce, 'js') ?>";
+            const DEADLINE    = <?= (int) $deadline ?>;
+            const MODE_KETAT  = <?= (int) $settings['mode_ketat'] ?>;
+            const BATAS       = <?= (int) $settings['batas_pelanggaran'] ?>;
 
-            $('#nav_' + data.id_soal).addClass('answered');
+            let sedangKirim = false;
+            let ujianSelesai = false;
 
-            $.post("<?= base_url('ujian/simpan_ajax') ?>", data, function(res) {
-                const Toast = Swal.mixin({
-                    toast: true,
-                    position: 'top-end',
-                    showConfirmButton: false,
-                    timer: 1000,
-                    timerProgressBar: true
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 1400,
+                timerProgressBar: true
+            });
+
+            function postForm(url, data) {
+                const body = new URLSearchParams(Object.assign({ nonce: NONCE }, data));
+                return fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                    body: body.toString(),
+                    credentials: 'same-origin'
                 });
+            }
 
-                if (res.status === 'success') {
-                    Toast.fire({
-                        icon: 'success',
-                        title: 'Jawaban tersimpan'
-                    });
-                }
-            }).fail(function() {
+            function tampilkanPesanPesan(pesan) {
                 Swal.fire({
                     icon: 'error',
-                    title: 'Koneksi Terputus',
-                    text: 'Jawaban gagal disimpan, silakan periksa internet Anda.',
-                });
-            });
-        });
-
-        function finalisasi() {
-            const totalSoal = $('.soal-card').length;
-            const terjawab = $('.btn-check:checked').length;
-
-            if (terjawab < totalSoal) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Oops! Belum Selesai',
-                    text: `Anda baru menjawab ${terjawab} dari ${totalSoal} soal. Silakan lengkapi semua jawaban sebelum menyelesaikan ujian!`,
-                    confirmButtonText: 'Kembali Mengerjakan',
+                    title: 'Perhatian',
+                    text: pesan,
                     confirmButtonColor: '#059669'
                 });
-                return;
             }
 
-            Swal.fire({
-                title: 'Selesai Ujian?',
-                text: "Jawaban akan dikunci dan tidak bisa diubah lagi!",
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonColor: '#ef4444',
-                cancelButtonColor: '#64748b',
-                confirmButtonText: 'Ya, Selesai!',
-                cancelButtonText: 'Batal',
-                reverseButtons: true
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    const btnSelesai = document.querySelector('button[onclick="finalisasi()"]');
+            // ---------------- simpan jawaban ----------------
+            document.querySelectorAll('.ajax-save').forEach(function (el) {
+                el.addEventListener('change', function () {
+                    if (ujianSelesai) return;
+                    const idSoal = el.dataset.soal;
+                    document.getElementById('nav_' + idSoal).classList.add('answered');
 
-                    btnSelesai.disabled = true;
-                    btnSelesai.innerHTML = `
-                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                        Memproses Jawaban...
-                    `;
+                    postForm(URL_SIMPAN, { id_soal: idSoal, jawaban: el.value })
+                        .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, body: j }; }); })
+                        .then(function (r) {
+                            if (!r.ok || r.body.status !== 'saved') {
+                                tampilkanPesanPesan(r.body.message || 'Jawaban gagal disimpan. Periksa koneksi Anda.');
+                                return;
+                            }
+                            Toast.fire({ icon: 'success', title: 'Jawaban tersimpan' });
+                        })
+                        .catch(function () {
+                            Toast.fire({ icon: 'warning', title: 'Koneksi bermasalah, coba pilih ulang' });
+                        });
+                });
+            });
 
-                    Swal.fire({
-                        title: 'Harap Tunggu',
-                        html: 'Sedang mengunci jawaban Anda...',
-                        allowOutsideClick: false,
-                        didOpen: () => {
-                            Swal.showLoading();
+            // ---------------- timer server ----------------
+            const timerEl = document.getElementById('timer');
+            const timerBox = document.getElementById('timerBox');
+            let sudahPeringat5 = false;
+            let sudahPeringat1 = false;
+
+            function tick() {
+                const sisa = Math.max(0, Math.floor((DEADLINE - Date.now()) / 1000));
+                const m = String(Math.floor(sisa / 60)).padStart(2, '0');
+                const s = String(sisa % 60).padStart(2, '0');
+                timerEl.textContent = m + ':' + s;
+
+                timerBox.classList.toggle('warn', sisa <= 300 && sisa > 60);
+                timerBox.classList.toggle('danger', sisa <= 60);
+
+                if (sisa <= 300 && sisa > 60 && !sudahPeringat5) {
+                    sudahPeringat5 = true;
+                    Toast.fire({ icon: 'info', title: 'Sisa waktu 5 menit' });
+                }
+                if (sisa <= 60 && !sudahPeringat1) {
+                    sudahPeringat1 = true;
+                    Toast.fire({ icon: 'warning', title: 'Sisa waktu 1 menit' });
+                }
+                if (sisa <= 0) {
+                    clearInterval(window.__examTimer);
+                    kunciUjian(true);
+                }
+            }
+
+            window.__examTimer = setInterval(tick, 1000);
+            tick();
+
+            // ---------------- lapor pelanggaran ----------------
+            let terakhirLapor = {};
+            function lapor(jenis, keterangan) {
+                const now = Date.now();
+                if (terakhirLapor[jenis] && now - terakhirLapor[jenis] < 4000) return;
+                terakhirLapor[jenis] = now;
+
+                postForm(URL_LAPOR, { jenis: jenis, keterangan: keterangan || '' })
+                    .then(function (res) { return res.json(); })
+                    .then(function (j) {
+                        if (j.status === 'locked' && j.redirect) {
+                            ujianSelesai = true;
+                            window.location.href = j.redirect;
+                            return;
                         }
-                    });
+                        if (typeof j.pelanggaran === 'number') {
+                            document.getElementById('violationInfo').textContent =
+                                'Pelanggaran tercatat: ' + j.pelanggaran + (MODE_KETAT ? ' / ' + j.batas : '');
+                        }
+                        if (MODE_KETAT && j.pelanggaran >= j.batas) {
+                            ujianSelesai = true;
+                            window.location.href = j.redirect || '/';
+                        }
+                    })
+                    .catch(function () {});
+            }
 
-                    const violationKey = 'pelanggaran_ujian_<?= $siswa['id_siswa'] ?>';
-                    localStorage.removeItem(violationKey);
-
-                    window.location.href = "<?= base_url('ujian/selesai/' . $siswa['id_siswa']) ?>";
+            let waktuSembunyi = 0;
+            document.addEventListener('visibilitychange', function () {
+                if (ujianSelesai) return;
+                if (document.hidden) {
+                    waktuSembunyi = Date.now();
+                } else if (waktuSembunyi) {
+                    const lama = Date.now() - waktuSembunyi;
+                    waktuSembunyi = 0;
+                    // Abaikan kedip singkat (< 1,5 detik): notifikasi/rotasi layar.
+                    if (lama > 1500) {
+                        lapor('pindah_tab', 'Keluar halaman ' + Math.round(lama / 1000) + ' detik');
+                        if (MODE_KETAT) {
+                            Toast.fire({ icon: 'warning', title: 'Berpindah aplikasi tercatat' });
+                        }
+                    }
                 }
             });
-        }
 
-        const violationKey = 'pelanggaran_ujian_<?= $siswa['id_siswa'] ?>';
-        let jumlahPelanggaran = localStorage.getItem(violationKey) ? parseInt(localStorage.getItem(violationKey)) : 0;
-        const batasMaksimal = 3;
+            document.addEventListener('copy', function () { lapor('copy', 'Percobaan menyalin soal'); });
 
-        document.addEventListener("visibilitychange", function() {
-            if (document.hidden) {
-                jumlahPelanggaran++;
-                localStorage.setItem(violationKey, jumlahPelanggaran);
+            // ---------------- layar penuh (bukan alat kunci) ----------------
+            const btnFs = document.getElementById('btnFullscreen');
+            const overlay = document.getElementById('fsOverlay');
+            const btnResume = document.getElementById('btnResumeFs');
 
-                if (jumlahPelanggaran >= batasMaksimal) {
+            function masukFullscreen() {
+                const el = document.documentElement;
+                const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+                if (req) {
+                    try { req.call(el); } catch (e) {}
+                }
+            }
+
+            btnFs.addEventListener('click', masukFullscreen);
+            btnResume.addEventListener('click', function () {
+                overlay.classList.remove('show');
+                masukFullscreen();
+            });
+
+            document.addEventListener('fullscreenchange', function () {
+                if (ujianSelesai) return;
+                const penuh = !!document.fullscreenElement;
+                if (!penuh && MODE_KETAT) {
+                    overlay.classList.add('show');
+                    lapor('keluar_fullscreen', 'Keluar dari layar penuh');
+                }
+            });
+
+            // ---------------- selesai ----------------
+            function kunciUjian(otomatis) {
+                if (ujianSelesai) return;
+                ujianSelesai = true;
+
+                const btn = document.getElementById('btnSelesai');
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Mengunci jawaban...';
+
+                if (otomatis) {
                     Swal.fire({
-                        icon: 'error',
-                        title: 'Pelanggaran Maksimal!',
-                        text: 'Anda terdeteksi keluar dari ujian berkali-kali. Ujian dihentikan paksa!',
+                        icon: 'info',
+                        title: 'Waktu Habis',
+                        text: 'Jawaban Anda dikunci otomatis oleh server.',
                         allowOutsideClick: false,
                         allowEscapeKey: false,
-                        showConfirmButton: true,
-                        confirmButtonText: 'Tutup Ujian'
-                    }).then((result) => {
-                        localStorage.removeItem(violationKey);
-                        Swal.fire({
-                            title: 'Mengunci Jawaban...',
-                            allowOutsideClick: false,
-                            didOpen: () => {
-                                Swal.showLoading();
-                            }
-                        });
-                        window.location.href = "<?= base_url('ujian/selesai/' . $siswa['id_siswa']) ?>";
+                        didOpen: function () { Swal.showLoading(); }
                     });
-                } else {
+                }
+
+                postForm(URL_SELESAI, {})
+                    .then(function (res) { return res.json(); })
+                    .then(function (j) {
+                        window.location.href = j.redirect || "<?= base_url('ujian/status/' . esc($token ?? '', 'url')) ?>";
+                    })
+                    .catch(function () {
+                        // Server mungkin sudah mengunci; cek halaman status.
+                        window.location.href = "<?= base_url('ujian/status/' . esc($token ?? '', 'url')) ?>";
+                    });
+            }
+
+            document.getElementById('btnSelesai').addEventListener('click', function () {
+                const totalSoal = document.querySelectorAll('.soal-card').length;
+                const terjawab = document.querySelectorAll('.btn-check:checked').length;
+
+                if (terjawab < totalSoal) {
                     Swal.fire({
                         icon: 'warning',
-                        title: 'Peringatan Pelanggaran!',
-                        text: `Sistem mendeteksi Anda meninggalkan halaman ujian. Ini adalah peringatan ke-${jumlahPelanggaran} dari ${batasMaksimal}. Jika melebihi batas, ujian akan otomatis diakhiri!`,
-                        confirmButtonText: 'Saya Mengerti',
-                        confirmButtonColor: '#ef4444',
-                        allowOutsideClick: false
+                        title: 'Belum Selesai',
+                        text: 'Anda baru menjawab ' + terjawab + ' dari ' + totalSoal + ' soal. Lengkapi dulu semua jawaban.',
+                        confirmButtonText: 'Kembali Mengerjakan',
+                        confirmButtonColor: '#059669'
                     });
+                    return;
                 }
-            }
-        });
 
-        function openFullscreen() {
-            const elem = document.documentElement;
-            if (elem.requestFullscreen) {
-                elem.requestFullscreen();
-            } else if (elem.webkitRequestFullscreen) {
-                elem.webkitRequestFullscreen();
-            } else if (elem.msRequestFullscreen) {
-                elem.msRequestFullscreen();
-            }
-        }
+                Swal.fire({
+                    title: 'Selesai Ujian?',
+                    text: 'Jawaban akan dikunci dan tidak bisa diubah lagi.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ef4444',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Ya, Selesai',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then(function (r) {
+                    if (r.isConfirmed) kunciUjian(false);
+                });
+            });
 
-        $(document).ready(function() {
-            Swal.fire({
-                title: 'Siap Mengerjakan?',
-                text: 'Ujian ini menggunakan mode Layar Penuh. Pastikan koneksi internet Anda stabil.',
-                icon: 'info',
-                confirmButtonText: 'Mulai Ujian',
-                confirmButtonColor: '#059669',
-                allowOutsideClick: false,
-                allowEscapeKey: false
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    openFullscreen();
+            // Sisa jawaban yang belum tersimpan saat halaman ditutup
+            window.addEventListener('pagehide', function () {
+                if (ujianSelesai) return;
+                const dipilih = document.querySelector('.btn-check:checked');
+                if (dipilih) {
+                    const body = new URLSearchParams({ nonce: NONCE, id_soal: dipilih.dataset.soal, jawaban: dipilih.value });
+                    if (navigator.sendBeacon) {
+                        navigator.sendBeacon(URL_SIMPAN, body);
+                    }
                 }
             });
-        });
+        })();
     </script>
 </body>
 

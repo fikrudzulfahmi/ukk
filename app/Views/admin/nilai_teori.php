@@ -18,6 +18,7 @@
                         <th>Nama Siswa</th>
                         <th>Kelas</th>
                         <th width="150" class="text-center">Nilai Angka</th>
+                        <th width="120" class="text-center">Pelanggaran</th>
                         <th width="100" class="text-center">Status</th>
                     </tr>
                 </thead>
@@ -37,6 +38,17 @@
                                     data-id="<?= $s['id_siswa'] ?>"
                                     value="<?= $s['nilai_angka'] ?>"
                                     placeholder="0" min="0" max="100" disabled>
+                            </td>
+                            <td class="text-center">
+                                <?php $jml = (int) ($s['pelanggaran'] ?? 0); ?>
+                                <?php if ($jml > 0): ?>
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle"
+                                        title="Terakhir: <?= esc($s['pelanggaran_at'] ?? '-') ?>">
+                                        <i class="bi bi-exclamation-triangle-fill me-1"></i><?= $jml ?>x
+                                    </span>
+                                <?php else: ?>
+                                    <span class="text-muted small">—</span>
+                                <?php endif; ?>
                             </td>
                             <td>
                                 <?php if (isset($s['is_locked']) && $s['is_locked'] == 1): ?>
@@ -131,8 +143,19 @@
                         showConfirmButton: false
                     });
 
-                    // Arahkan ke URL buka kunci
-                    window.location.href = url;
+                    // Kirim POST + CSRF (buka kunci tidak lagi lewat GET)
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = url;
+
+                    const csrf = document.createElement('input');
+                    csrf.type = 'hidden';
+                    csrf.name = '<?= csrf_token() ?>';
+                    csrf.value = '<?= csrf_hash() ?>';
+                    form.appendChild(csrf);
+
+                    document.body.appendChild(form);
+                    form.submit();
                 }
             });
         });

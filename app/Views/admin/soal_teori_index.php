@@ -62,11 +62,11 @@
                                         </div>
                                     </div>
                                     <div class="col-md-3 text-md-end mt-3 mt-md-0 border-start">
-                                        <a href="<?= base_url('soalteori/hapus/' . $s['id_soal']) ?>"
+                                        <button type="button"
                                             class="btn btn-outline-danger btn-sm js-hapus-soal"
                                             data-url="<?= base_url('soalteori/hapus/' . $s['id_soal']) ?>">
                                             <i class="bi bi-trash"></i> Hapus
-                                        </a>
+                                        </button>
                                     </div>
                                 </div>
                             </div>

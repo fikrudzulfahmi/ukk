@@ -104,7 +104,7 @@
                     </div>
                     <hr class="my-4 opacity-25">
                     <div class="text-center mt-4">
-                        <a href="<?= base_url('ujian/hasil_praktek/' . $id_siswa . '/' . $token) ?>" class="btn btn-primary btn-lg rounded-pill shadow-sm">
+                        <a href="<?= base_url('ujian/hasil/' . rawurlencode($token)) ?>" class="btn btn-primary btn-lg rounded-pill shadow-sm">
                             <i class="bi bi-clipboard-check me-2"></i> Cek Hasil Ujian Praktik
                         </a>
                     </div>

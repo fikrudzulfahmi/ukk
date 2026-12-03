@@ -623,7 +623,19 @@
                 reverseButtons: true
             }).then((result) => {
                 if (result.isConfirmed) {
-                    window.location.href = url;
+                    // Kirim POST + CSRF (hapus tidak lagi lewat GET)
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = url;
+
+                    const csrf = document.createElement('input');
+                    csrf.type = 'hidden';
+                    csrf.name = '<?= csrf_token() ?>';
+                    csrf.value = '<?= csrf_hash() ?>';
+                    form.appendChild(csrf);
+
+                    document.body.appendChild(form);
+                    form.submit();
                 }
             })
         }

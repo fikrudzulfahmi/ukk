@@ -414,7 +414,7 @@ class Jadwal extends BaseController
         $db = \Config\Database::connect();
 
         $peserta = $db->table('penjadwalan p')
-            ->select('s.id_siswa, s.nama_siswa, s.kelas, s.nisn')
+            ->select('s.id_siswa, s.nama_siswa, s.kelas, s.nisn, s.token_ujian')
             ->join('siswa s', 's.id_siswa = p.id_siswa')
             ->where('p.id_event', $id_event)
             ->groupBy('p.id_siswa')
@@ -427,12 +427,24 @@ class Jadwal extends BaseController
             return redirect()->back()->with('error', 'Data tidak ditemukan.');
         }
 
+        // Token acak per siswa; dibuat sekali dan dipakai ulang untuk cetak berikutnya.
+        $exam = new \App\Libraries\ExamSecurity();
+        foreach ($peserta as &$p) {
+            $p['token_ujian'] = $exam->tokenFor($p) ?? '';
+        }
+        unset($p);
 
         require_once APPPATH . 'ThirdParty/phpqrcode/qrlib.php';
 
         foreach ($peserta as &$p) {
 
-            $link = base_url('ujian/mulai/' . $p['id_siswa'] . '/' . md5($p['nisn']));
+            // Fallback penting: kalau patch SQL belum dijalankan, token acak belum
+            // bisa dibuat. Kartu tetap dicetak memakai link lama (md5 NISN) supaya
+            // pencetakan kartu tidak gagal total di hari-H.
+            $token = $p['token_ujian'];
+            $link  = $token !== ''
+                ? base_url('ujian/mulai/' . $token)
+                : base_url('ujian/mulai/' . (int) $p['id_siswa'] . '/' . md5((string) $p['nisn']));
 
             ob_start();
             \QRcode::png($link, null, QR_ECLEVEL_M, 4, 1);
