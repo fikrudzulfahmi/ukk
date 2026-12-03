@@ -116,6 +116,13 @@ if [ "$CHANGED" = "1" ] || [ "$NEED_COMPOSER" = "1" ]; then
   say "Cache CodeIgniter dibersihkan"
 fi
 
+# ---------- 4b. Patch skema keamanan ujian (idempoten) ----------
+# Aman dijalankan tiap deploy: hanya menambah kolom/tabel yang belum ada.
+if [ -f database/patches/apply_exam_security.php ]; then
+  "$PHP_BIN" database/patches/apply_exam_security.php "$APP_PATH" \
+    || echo "PERINGATAN: patch skema ujian gagal (lihat pesan di atas)"
+fi
+
 # ---------- 5. Verifikasi ----------
 if "$PHP_BIN" spark --version >/dev/null 2>&1; then
   say "CLI spark OK"
