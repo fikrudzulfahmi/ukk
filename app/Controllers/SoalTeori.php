@@ -264,7 +264,9 @@ class SoalTeori extends BaseController
         $dompdf->render();
 
         return $this->response
-            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->setHeader('Pragma', 'no-cache')
             ->setHeader('Content-Disposition', 'inline; filename="Soal_Teori_UKK.pdf"')
             ->setBody($dompdf->output());
     }

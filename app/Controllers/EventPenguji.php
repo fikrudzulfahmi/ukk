@@ -137,7 +137,9 @@ class EventPenguji extends BaseController
         }
 
         return $this->response
-            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->setHeader('Pragma', 'no-cache')
             ->setHeader(
                 'Content-Disposition',
                 'inline; filename="Daftar_Hadir_Penguji_' . $tanggal . '.pdf"'
@@ -190,7 +192,9 @@ class EventPenguji extends BaseController
         }
 
         return $this->response
-            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->setHeader('Pragma', 'no-cache')
             ->setHeader('Content-Disposition', 'inline; filename="Jadwal_Penguji_UKK.pdf"')
             ->setBody($dompdf->output());
     }

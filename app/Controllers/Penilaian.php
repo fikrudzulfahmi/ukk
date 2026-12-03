@@ -717,7 +717,9 @@ class Penilaian extends BaseController
         }
 
         return $this->response
-            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->setHeader('Pragma', 'no-cache')
             ->setHeader(
                 'Content-Disposition',
                 'inline; filename="Rekap_Nilai_UKK.pdf"'
@@ -754,7 +756,7 @@ class Penilaian extends BaseController
         $sheet->getStyle('A1')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
 
         $sheet->mergeCells('A2:H2');
-        $sheet->setCellValue('A2', 'KOMPETENSI KEAHLIAN TEKNIK SEPEDA MOTOR SMK ISLAM 1 BLITAR');
+        $sheet->setCellValue('A2', 'KOMPETENSI KEAHLIAN TEKNIK SEPEDA MOTOR SMKS ISLAM 1 KOTA BLITAR');
         $sheet->getStyle('A2')->getFont()->setBold(true)->setSize(14);
         $sheet->getStyle('A2')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
 
@@ -972,6 +974,8 @@ class Penilaian extends BaseController
 
         // Keluarkan output sebagai Response resmi CI4 agar browser membacanya sebagai PDF
         return $this->response->setContentType('application/pdf')
+            ->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->setHeader('Pragma', 'no-cache')
             ->setHeader('Content-Disposition', 'inline; filename="Pengumuman_Harian_UKK_' . $current_date . '.pdf"')
             ->setBody($dompdf->output());
     }
