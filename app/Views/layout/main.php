@@ -28,7 +28,7 @@
             left: 0;
             width: var(--sidebar-width);
             height: 100vh;
-            z-index: 1060;
+            z-index: 1030;
             display: flex;
             flex-direction: column;
             background: var(--sidebar-bg);
