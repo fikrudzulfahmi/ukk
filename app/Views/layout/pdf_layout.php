@@ -97,10 +97,11 @@
             <?php endif; ?>
             <div class="kop-text">
                 <div style="font-size: 14px;">LEMBAGA PENDIDIKAN MA'ARIF NU</div>
-                <div style="font-weight: bold; font-size: 16px;">SEKOLAH MENENGAH KEJURUAN ISLAM 1 BLITAR</div>
-                <div style="font-size: 11px;">NSS: 322056501004 NPSN:20535055 STATUS: TERAKREDITASI A</div>
-                <div style="font-size: 11px;">Jl. Musi No.6 Blitar 66117 telp. (0342) 802137</div>
-                <div style="font-size: 10px;">email: smkislam@gmail.com web: https://smkislam1blitar.sch.id</div>
+                <div style="font-weight: bold; font-size: 16px;">SMKS ISLAM 1 KOTA BLITAR</div>
+                <div style="font-size: 11px;">NSS: 322056501004 NPSN: 20535055 AKREDITASI A</div>
+                <div style="font-size: 11px;">Jl. Musi No. 6 Blitar Kode Pos 66117</div>
+                <div style="font-size: 11px;">Telp. (0342) 802137, 806835 &mdash; email: smkislam@gmail.com</div>
+                <div style="font-size: 10px;">https://smkislam1blitar.sch.id</div>
             </div>
         </div>
         <div class="line"></div>
