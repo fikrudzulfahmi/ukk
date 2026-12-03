@@ -16,6 +16,12 @@ use App\Libraries\ExamSecurity;
  */
 class Ujian extends BaseController
 {
+    /**
+     * Halaman tersembunyi lebih pendek dari ini tidak mengunci ujian
+     * (layar mati, notifikasi, telepon masuk, rotasi layar).
+     */
+    private const GRACE_DETIK = 15;
+
     /** @var ExamSecurity */
     protected $exam;
 
@@ -308,15 +314,29 @@ class Ujian extends BaseController
             return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'message' => 'Jenis pelanggaran tidak dikenal.']);
         }
 
-        $hasil = $this->exam->logViolation($cek['sesi'], $jenis, (string) $this->request->getPost('keterangan'));
+        // Detik halaman benar-benar tidak terlihat (dikirim klien). Sengaja
+        // dihitung ulang di sini: jeda singkat bukan alasan mengunci ujian.
+        $detik = (int) $this->request->getPost('detik');
+
+        $keterangan = trim((string) $this->request->getPost('keterangan'));
+        $hasil = $this->exam->logViolation($cek['sesi'], $jenis, $detik > 0 ? $keterangan . ' (' . $detik . 's)' : $keterangan);
 
         $settings   = $this->exam->eventSettings((int) $cek['sesi']['id_event']);
         $terkunci   = false;
 
-        // Keluar layar penuh / berpindah aplikasi = ujian dijeda, bukan hanya dicatat.
-        // Deadline tetap berjalan, jadi jeda ini memakan waktu peserta.
-        if (in_array($jenis, ['keluar_fullscreen', 'pindah_tab'], true) && $settings['kunci_keluar'] === 1) {
-            $terkunci = $this->exam->lockSementara($cek['sesi'], $jenis);
+        // Keluar layar penuh = ujian dijeda. Berpindah aplikasi hanya dijeda
+        // kalau lama; layar mati/notifikasi sekilas tidak boleh menghukum siswa.
+        if ($settings['kunci_keluar'] === 1) {
+            $alasan = null;
+            if ($jenis === 'keluar_fullscreen') {
+                $alasan = $jenis;
+            } elseif ($jenis === 'pindah_tab' && $detik >= self::GRACE_DETIK) {
+                $alasan = $jenis;
+            }
+
+            if ($alasan !== null) {
+                $terkunci = $this->exam->lockSementara($cek['sesi'], $alasan);
+            }
         }
 
         $siswa = \Config\Database::connect()->table('siswa')->where('id_siswa', (int) $cek['sesi']['id_siswa'])->get()->getRowArray();
@@ -327,6 +347,7 @@ class Ujian extends BaseController
             'pelanggaran' => $hasil['pelanggaran'],
             'batas'       => $hasil['batas'],
             'terkunci'    => $terkunci,
+            'grace_detik' => self::GRACE_DETIK,
             'punya_pin'   => $this->exam->hasPin((int) $cek['sesi']['id_event']),
             'redirect'    => $hasil['locked'] ? base_url('ujian/status/' . $token) : null,
         ]);

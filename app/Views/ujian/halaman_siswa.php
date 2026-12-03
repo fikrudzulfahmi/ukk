@@ -479,12 +479,12 @@
 
             // ---------------- lapor pelanggaran ----------------
             let terakhirLapor = {};
-            function lapor(jenis, keterangan) {
+            function lapor(jenis, keterangan, detik) {
                 const now = Date.now();
                 if (terakhirLapor[jenis] && now - terakhirLapor[jenis] < 4000) return;
                 terakhirLapor[jenis] = now;
 
-                postForm(URL_LAPOR, { jenis: jenis, keterangan: keterangan || '' })
+                postForm(URL_LAPOR, { jenis: jenis, keterangan: keterangan || '', detik: String(detik || 0) })
                     .then(function (res) { return res.json(); })
                     .then(function (j) {
                         if (j.status === 'locked' && j.redirect) {
@@ -507,23 +507,41 @@
                     .catch(function () {});
             }
 
+            // ---------------- layar tetap menyala ----------------
+            // HP yang layarnya mati sendiri akan terbaca sebagai "pindah
+            // aplikasi". Wake lock mencegah layar tidur selama ujian tampil.
+            let wakeLock = null;
+            function tahanLayar() {
+                if (!('wakeLock' in navigator) || document.hidden || ujianSelesai) return;
+                navigator.wakeLock.request('screen').then(function (wl) {
+                    wakeLock = wl;
+                    wl.addEventListener('release', function () { wakeLock = null; });
+                }).catch(function () {});
+            }
+            tahanLayar();
+
             let waktuSembunyi = 0;
             document.addEventListener('visibilitychange', function () {
                 if (ujianSelesai) return;
                 if (document.hidden) {
                     waktuSembunyi = Date.now();
-                } else if (waktuSembunyi) {
-                    const lama = Date.now() - waktuSembunyi;
-                    waktuSembunyi = 0;
-                    // Abaikan kedip singkat (< 2 detik): notifikasi/rotasi layar.
-                    if (lama > 2000) {
-                        lapor('pindah_tab', 'Keluar halaman ' + Math.round(lama / 1000) + ' detik');
-                        if (KUNCI_KELUAR) {
-                            tampilkanJeda('Anda berpindah aplikasi. Waktu tetap berjalan.');
-                        } else if (MODE_KETAT) {
-                            Toast.fire({ icon: 'warning', title: 'Berpindah aplikasi tercatat' });
-                        }
-                    }
+                    return;
+                }
+
+                // Kembali terlihat: minta izin layar-menyala lagi.
+                tahanLayar();
+
+                if (!waktuSembunyi) return;
+                const lama = Date.now() - waktuSembunyi;
+                waktuSembunyi = 0;
+                // Abaikan kedip singkat (< 2 detik): notifikasi/rotasi layar.
+                if (lama <= 2000) return;
+
+                // Server yang memutuskan jeda: jeda hanya untuk halaman
+                // tersembunyi >= GRACE_DETIK. Layar mati sebentar tidak dijeda.
+                lapor('pindah_tab', 'Keluar halaman ' + Math.round(lama / 1000) + ' detik', Math.round(lama / 1000));
+                if (!KUNCI_KELUAR && MODE_KETAT) {
+                    Toast.fire({ icon: 'warning', title: 'Berpindah aplikasi tercatat' });
                 }
             });
 
@@ -625,10 +643,14 @@
 
             document.addEventListener('fullscreenchange', function () {
                 if (ujianSelesai || !KUNCI_KELUAR) return;
-                if (!document.fullscreenElement) {
-                    tampilkanJeda('Anda keluar dari layar penuh. Waktu tetap berjalan.');
-                    lapor('keluar_fullscreen', 'Keluar dari layar penuh');
-                }
+                if (document.fullscreenElement) return;
+
+                // Layar mati / app switcher juga menutup layar penuh. Itu
+                // ditangani jalur visibilitychange; jangan dobel hukum.
+                if (document.hidden) return;
+
+                tampilkanJeda('Anda keluar dari layar penuh. Waktu tetap berjalan.');
+                lapor('keluar_fullscreen', 'Keluar dari layar penuh');
             });
 
             // Layar dikunci langsung bila server sudah menandai sesi ini dijeda
