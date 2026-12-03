@@ -208,6 +208,15 @@
             color: #fff;
         }
 
+        .fs-overlay.gate-mulai {
+            background:
+                radial-gradient(120% 120% at 50% 0%, rgba(16, 185, 129, .35), transparent 60%),
+                linear-gradient(160deg, #064e3b 0%, #065f46 60%, #047857 100%);
+            z-index: 1085;
+        }
+
+        .fs-overlay.gate-mulai ul li { border-color: rgba(255, 255, 255, .18) !important; }
+
         .fs-overlay {
             position: fixed;
             inset: 0;
@@ -352,6 +361,36 @@
         </div>
     </div>
 
+    <div class="fs-overlay gate-mulai" id="gateMulai">
+        <div style="max-width:460px;width:100%">
+            <i class="bi bi-shield-check display-4 d-block mb-3"></i>
+            <h5 class="fw-bold mb-1">Siap mengerjakan?</h5>
+            <p class="small opacity-75 mb-3"><?= esc($siswa['nama_siswa']) ?> &middot; <?= esc($siswa['kelas']) ?></p>
+
+            <ul class="list-unstyled small text-start mx-auto mb-3" style="max-width:340px">
+                <li class="d-flex justify-content-between border-bottom border-light border-opacity-25 py-1">
+                    <span class="opacity-75">Durasi</span><span class="fw-semibold"><?= (int) $durasi ?> menit</span>
+                </li>
+                <li class="d-flex justify-content-between border-bottom border-light border-opacity-25 py-1">
+                    <span class="opacity-75">Jumlah soal</span><span class="fw-semibold"><?= count($soal) ?></span>
+                </li>
+                <li class="d-flex justify-content-between py-1">
+                    <span class="opacity-75">Waktu mulai</span><span class="fw-semibold">saat tombol ditekan</span>
+                </li>
+            </ul>
+
+            <p class="small opacity-75 mb-3">
+                Setelah dimulai, layar masuk mode penuh. Keluar dari layar ujian membuat ujian
+                <strong>dijeda</strong> dan hanya pengawas yang bisa membuka. Waktu tetap berjalan.
+            </p>
+
+            <button type="button" class="btn btn-light btn-lg w-100 fw-bold text-success" id="btnMulaiKerja">
+                <i class="bi bi-play-fill me-1"></i> Mulai Mengerjakan
+            </button>
+            <p class="small text-warning mt-2 mb-0" id="mulaiError"></p>
+        </div>
+    </div>
+
     <div class="fs-overlay" id="fsOverlay">
         <div style="max-width:440px;width:100%">
             <i class="bi bi-shield-lock-fill display-4 d-block mb-3"></i>
@@ -379,10 +418,14 @@
             const URL_LAPOR   = "<?= base_url('ujian/lapor') ?>";
             const URL_SELESAI = "<?= base_url('ujian/selesai') ?>";
             const NONCE       = "<?= esc($nonce, 'js') ?>";
-            const DEADLINE    = <?= (int) $deadline ?>;
+            let   DEADLINE    = <?= (int) $deadline ?>;
+            const BELUM_MULAI = <?= !empty($belum_mulai) ? 1 : 0 ?>;
+            const TOKEN       = "<?= esc($token ?? '', 'js') ?>";
             const MODE_KETAT  = <?= (int) $settings['mode_ketat'] ?>;
             const BATAS       = <?= (int) $settings['batas_pelanggaran'] ?>;
             const URL_BUKA_PIN = "<?= base_url('ujian/buka_pin') ?>";
+            const URL_MULAI    = "<?= base_url('ujian/mulai_kerja') ?>";
+            const URL_STATUS   = "<?= base_url('ujian/status_sesi') ?>";
             const PUNYA_PIN    = <?= (int) ($punya_pin ?? 0) ?>;
             const KUNCI_KELUAR = <?= (int) ($kunci_keluar ?? 1) ?>;
             const TERKUNCI_AWAL = <?= (int) ($terkunci ?? 0) ?>;
@@ -451,6 +494,11 @@
             let sudahPeringat1 = false;
 
             function tick() {
+                if (!DEADLINE) {
+                    timerEl.textContent = '--:--';
+                    if (timerLock) timerLock.textContent = '--:--';
+                    return;
+                }
                 const sisa = Math.max(0, Math.floor((DEADLINE - Date.now()) / 1000));
                 const m = String(Math.floor(sisa / 60)).padStart(2, '0');
                 const s = String(sisa % 60).padStart(2, '0');
@@ -518,7 +566,7 @@
                     wl.addEventListener('release', function () { wakeLock = null; });
                 }).catch(function () {});
             }
-            tahanLayar();
+            if (BELUM_MULAI === 0) tahanLayar();
 
             let waktuSembunyi = 0;
             document.addEventListener('visibilitychange', function () {
@@ -571,9 +619,33 @@
                 }
             }
 
+            // Panel pengawasan bisa membuka jeda tanpa PIN. Klien memeriksa
+            // status tiap 5 detik selama layar jeda tampil.
+            let timerPoll = null;
+
+            function mulaiPoll() {
+                if (timerPoll) return;
+                timerPoll = setInterval(function () {
+                    postForm(URL_STATUS, {})
+                        .then(function (r) { return r.json(); })
+                        .then(function (j) {
+                            if (j.status !== 'active' || Number(j.terkunci) !== 0) return;
+                            tutupJeda();
+                            Toast.fire({ icon: 'success', title: 'Ujian dibuka pengawas' });
+                        })
+                        .catch(function () {});
+                }, 5000);
+            }
+
+            function stopPoll() {
+                if (timerPoll) clearInterval(timerPoll);
+                timerPoll = null;
+            }
+
             function tampilkanJeda(alasan) {
                 if (ujianSelesai) return;
                 sedangJeda = true;
+                mulaiPoll();
                 lockReason.textContent = alasan;
                 pinWrap.classList.toggle('d-none', !PUNYA_PIN);
                 btnResume.classList.toggle('d-none', PUNYA_PIN || !KUNCI_KELUAR);
@@ -590,6 +662,7 @@
 
             function tutupJeda() {
                 sedangJeda = false;
+                stopPoll();
                 overlay.classList.remove('show');
                 document.body.style.overflow = '';
                 pinInput.value = '';
@@ -636,9 +709,10 @@
             pinInput.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') { e.preventDefault(); cobaPin(); }
             });
+            // Jangan pernah menutup layar jeda dari sisi klien: itu membuat
+            // siswa bisa menjawab walau server masih menandai sesi terkunci.
             btnResume.addEventListener('click', function () {
                 masukFullscreen();
-                tutupJeda();
             });
 
             document.addEventListener('fullscreenchange', function () {
@@ -652,6 +726,59 @@
                 tampilkanJeda('Anda keluar dari layar penuh. Waktu tetap berjalan.');
                 lapor('keluar_fullscreen', 'Keluar dari layar penuh');
             });
+
+            // ---------------- gerbang mulai ----------------
+            const gate = document.getElementById('gateMulai');
+            const btnMulaiKerja = document.getElementById('btnMulaiKerja');
+            const mulaiError = document.getElementById('mulaiError');
+
+            function mulaiSekarang() {
+                if (btnMulaiKerja.disabled === true && btnMulaiKerja.dataset.kirim === '1') return;
+                btnMulaiKerja.dataset.kirim = '1';
+                btnMulaiKerja.disabled = true;
+                mulaiError.textContent = '';
+                btnMulaiKerja.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyiapkan soal...';
+
+                // Klik ini adalah gerak pengguna yang sah: layar penuh bisa
+                // langsung diminta tanpa jeda navigasi.
+                masukFullscreen();
+
+                postForm(URL_MULAI, { token: TOKEN })
+                    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+                    .then(function (r) {
+                        if (r.body.status === 'selesai' && r.body.redirect) {
+                            window.location.href = r.body.redirect;
+                            return;
+                        }
+                        if (!r.ok || r.body.status !== 'ok') {
+                            throw new Error(r.body.message || 'Gagal memulai ujian.');
+                        }
+
+                        DEADLINE = Number(r.body.deadline) || 0;
+                        gate.classList.remove('show');
+                        document.body.style.overflow = '';
+                        tahanLayar();
+                        tick();
+
+                        Toast.fire({ icon: 'success', title: 'Ujian dimulai. Waktu berjalan.' });
+                        if (Number(r.body.terkunci) === 1) {
+                            tampilkanJeda('Ujian Anda dijeda. Minta pengawas membuka dengan PIN.');
+                        }
+                    })
+                    .catch(function (e) {
+                        mulaiError.textContent = e.message || 'Gagal memulai. Periksa koneksi lalu coba lagi.';
+                        btnMulaiKerja.disabled = false;
+                        btnMulaiKerja.dataset.kirim = '0';
+                        btnMulaiKerja.innerHTML = '<i class="bi bi-play-fill me-1"></i> Mulai Mengerjakan';
+                        masukFullscreen();
+                    });
+            }
+
+            if (BELUM_MULAI === 1) {
+                gate.classList.add('show');
+                document.body.style.overflow = 'hidden';
+                btnMulaiKerja.addEventListener('click', mulaiSekarang);
+            }
 
             // Layar dikunci langsung bila server sudah menandai sesi ini dijeda
             if (TERKUNCI_AWAL === 1) {

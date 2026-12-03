@@ -54,7 +54,121 @@ class Ujian extends BaseController
             return $this->halamanAdminScan($siswa);
         }
 
+        $id_siswa = (int) $siswa['id_siswa'];
+        $id_event = (int) $this->exam->eventIdForSiswa($id_siswa);
+
+        // Belum ada sesi aktif → tampilkan gerbang "Mulai Mengerjakan".
+        // Waktu ujian baru berjalan setelah peserta menekan tombol itu,
+        // jadi membaca aturan tidak memakan waktu pengerjaan.
+        if ($id_event > 0 && !$this->adaSesiAktif($id_siswa, $id_event) && !$this->sudahSelesai($id_siswa, $id_event)) {
+            return $this->jalankanUjian($siswa, true);
+        }
+
         return $this->jalankanUjian($siswa);
+    }
+
+    /**
+     * Apakah siswa punya sesi ujian aktif (belum selesai) di event ini?
+     */
+    protected function adaSesiAktif(int $id_siswa, int $id_event): bool
+    {
+        try {
+            return \Config\Database::connect()->table('ujian_sesi')
+                ->where(['id_siswa' => $id_siswa, 'id_event' => $id_event, 'status' => 'aktif'])
+                ->countAllResults() > 0;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Apakah nilai sudah dikunci (ujian selesai / dikunci pengawas)?
+     */
+    protected function sudahSelesai(int $id_siswa, int $id_event): bool
+    {
+        try {
+            $nilai = \Config\Database::connect()->table('nilai_teori')
+                ->where(['id_siswa' => $id_siswa, 'id_event' => $id_event])
+                ->get()->getRowArray();
+        } catch (\Throwable $e) {
+            return false;
+        }
+
+        return $nilai !== null && (int) $nilai['is_locked'] === 1;
+    }
+
+    /**
+     * Tombol "Mulai Mengerjakan": baru di sini sesi dibuka dan
+     * deadline dihitung. Dipanggil dari halaman gerbang lewat fetch.
+     */
+    public function mulai_kerja()
+    {
+        if (!$this->exam->ready()) {
+            return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Skema ujian belum siap.']);
+        }
+
+        if (!$this->nonceValid()) {
+            return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Sesi halaman kedaluwarsa. Muat ulang halaman ujian.']);
+        }
+
+        $siswa = $this->exam->siswaByToken((string) $this->request->getPost('token'));
+        if (!$siswa) {
+            return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Token ujian tidak valid.']);
+        }
+
+        $id_event = (int) $this->exam->eventIdForSiswa((int) $siswa['id_siswa']);
+        if ($id_event <= 0) {
+            return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'message' => 'Anda belum terdaftar pada jadwal UKK.']);
+        }
+
+        $hasil = $this->exam->openSession(
+            $siswa,
+            $id_event,
+            $this->request->getIPAddress(),
+            (string) $this->request->getUserAgent()
+        );
+
+        if ($hasil['state'] === 'selesai') {
+            return $this->response->setJSON([
+                'status'   => 'selesai',
+                'redirect' => base_url('ujian/status/' . $this->exam->tokenFor($siswa)),
+            ]);
+        }
+
+        $sesi = $hasil['sesi'];
+
+        return $this->response->setJSON([
+            'status'      => 'ok',
+            'deadline'    => strtotime($sesi['deadline_at']) * 1000,
+            'pelanggaran' => (int) $sesi['pelanggaran'],
+            'terkunci'    => (int) ($sesi['terkunci'] ?? 0),
+            'punya_pin'   => $this->exam->hasPin($id_event),
+            'kunci_keluar' => (int) $hasil['settings']['kunci_keluar'],
+        ]);
+    }
+
+    /**
+     * Status ringkas sesi: dipakai halaman ujian untuk tahu apakah
+     * pengawas sudah membuka jeda dari panel admin.
+     */
+    public function status_sesi()
+    {
+        if (!$this->nonceValid()) {
+            return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Sesi halaman kedaluwarsa.']);
+        }
+
+        $state = $this->exam->currentSession();
+        if ($state['state'] === 'none') {
+            return $this->response->setStatusCode(403)->setJSON(['status' => 'none', 'message' => 'Sesi ujian tidak ditemukan.']);
+        }
+
+        $sesi = $state['sesi'] ?? [];
+
+        return $this->response->setJSON([
+            'status'   => $state['state'],
+            'terkunci' => (int) ($sesi['terkunci'] ?? 0),
+            'sisa'     => isset($sesi['deadline_at']) ? max(0, strtotime($sesi['deadline_at']) - time()) : 0,
+        ]);
     }
 
     /**
@@ -91,7 +205,11 @@ class Ujian extends BaseController
         return $this->jalankanUjian($siswa);
     }
 
-    protected function jalankanUjian(array $siswa)
+    /**
+     * @param bool $belumMulai tampilkan gerbang "Mulai Mengerjakan" tanpa
+     *                         membuka sesi (waktu ujian belum berjalan)
+     */
+    protected function jalankanUjian(array $siswa, bool $belumMulai = false)
     {
         $id_siswa = (int) $siswa['id_siswa'];
         $id_event = $this->exam->eventIdForSiswa($id_siswa);
@@ -105,23 +223,36 @@ class Ujian extends BaseController
 
         $this->exam->tokenFor($siswa);
 
-        $hasil = $this->exam->openSession(
-            $siswa,
-            $id_event,
-            $this->request->getIPAddress(),
-            (string) $this->request->getUserAgent()
-        );
+        if ($belumMulai) {
+            $settings = $this->exam->eventSettings((int) $id_event);
+            $sesi     = [
+                'id_sesi'      => 0,
+                'id_event'     => (int) $id_event,
+                'pelanggaran'  => 0,
+                'terkunci'     => 0,
+                'deadline_at'  => null,
+            ];
+        } else {
+            $hasil = $this->exam->openSession(
+                $siswa,
+                $id_event,
+                $this->request->getIPAddress(),
+                (string) $this->request->getUserAgent()
+            );
 
-        if ($hasil['state'] === 'selesai') {
-            return view('ujian/status_selesai', [
-                'nilai'      => $hasil['nilai'] ?? $this->exam->score($id_siswa, $id_event),
-                'nama_siswa' => $siswa['nama_siswa'],
-                'token'      => $this->exam->tokenFor($siswa),
-            ]);
+            if ($hasil['state'] === 'selesai') {
+                return view('ujian/status_selesai', [
+                    'nilai'      => $hasil['nilai'] ?? $this->exam->score($id_siswa, $id_event),
+                    'nama_siswa' => $siswa['nama_siswa'],
+                    'token'      => $this->exam->tokenFor($siswa),
+                ]);
+            }
+
+            $sesi     = $hasil['sesi'];
+            $settings = $hasil['settings'];
         }
 
         $db   = \Config\Database::connect();
-        $sesi = $hasil['sesi'];
         $soal = $this->soalUntukSesi($sesi, $id_event);
         if (!is_array($soal)) {
             return $soal; // halaman info "soal belum tersedia"
@@ -137,14 +268,16 @@ class Ujian extends BaseController
             'soal'        => $soal,
             'jawaban'     => $jawaban,
             'sesi'        => $sesi,
-            'settings'    => $hasil['settings'],
+            'settings'    => $settings,
             'nonce'       => $this->nonce(),
             'token'       => $this->exam->tokenFor($siswa),
-            'deadline'    => strtotime($sesi['deadline_at']) * 1000, // JS pakai milidetik
+            'deadline'    => $belumMulai ? 0 : strtotime($sesi['deadline_at']) * 1000, // JS pakai milidetik
             'pelanggaran' => (int) $sesi['pelanggaran'],
             'terkunci'    => (int) ($sesi['terkunci'] ?? 0),
-            'kunci_keluar' => (int) $hasil['settings']['kunci_keluar'],
+            'kunci_keluar' => (int) $settings['kunci_keluar'],
             'punya_pin'   => $this->exam->hasPin((int) $id_event),
+            'belum_mulai' => $belumMulai,
+            'durasi'      => (int) $settings['durasi_teori'],
         ]);
     }
 

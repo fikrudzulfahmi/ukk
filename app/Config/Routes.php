@@ -170,6 +170,8 @@ $routes->get('ujian/mulai/(:num)/(:any)', 'Ujian::mulai_legacy/$1/$2');
 $routes->post('ujian/simpan_ajax', 'Ujian::simpan_ajax');
 $routes->post('ujian/selesai', 'Ujian::selesai');
 $routes->post('ujian/lapor', 'Ujian::lapor');
+$routes->post('ujian/mulai_kerja', 'Ujian::mulai_kerja');
+$routes->post('ujian/status_sesi', 'Ujian::status_sesi');
 $routes->post('ujian/buka_pin', 'Ujian::buka_pin');
 $routes->get('ujian/status/(:segment)', 'Ujian::status/$1');
 $routes->get('ujian/hasil/(:segment)', 'Ujian::hasil/$1');
