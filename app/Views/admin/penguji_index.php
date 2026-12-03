@@ -8,7 +8,7 @@
             <small class="text-muted">Kelola nama, username, password, dan role akun.</small>
         </div>
         <div class="d-flex gap-2">
-            <a href="<?= base_url('penguji/cetak_akun'); ?>" class="btn btn-light border btn-sm rounded-pill" target="_blank">
+            <a href="<?= base_url('penguji/cetak_akun') . '?v=' . time(); ?>" class="btn btn-light border btn-sm rounded-pill" target="_blank">
                 <i class="bi bi-printer"></i> Cetak Akun Penguji
             </a>
             <button class="btn btn-primary btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#modalTambah">

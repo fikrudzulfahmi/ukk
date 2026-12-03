@@ -15,7 +15,7 @@
             <a href="<?= base_url('laporan/export_excel') ?>" class="btn btn-outline-success btn-sm d-flex align-items-center gap-1 shadow-sm">
                 <i class="bi bi-file-earmark-excel"></i> Export Excel
             </a>
-            <a href="<?= base_url('laporan/export_pdf') ?>" target="_blank" class="btn btn-danger btn-sm d-flex align-items-center gap-1 shadow-sm">
+            <a href="<?= base_url('laporan/export_pdf') . '?v=' . time() ?>" target="_blank" class="btn btn-danger btn-sm d-flex align-items-center gap-1 shadow-sm">
                 <i class="bi bi-file-earmark-pdf"></i> Cetak PDF
             </a>
         </div>

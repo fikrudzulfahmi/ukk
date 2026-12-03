@@ -5,7 +5,7 @@
     <div class="card-header bg-white py-3 d-flex justify-content-between align-middle">
         <h5 class="fw-bold mb-0">Dokumentasi Kegiatan UKK</h5>
         <div>
-            <a href="<?= base_url('dokumentasi/cetak') ?>" class="btn btn-danger btn-sm rounded-pill me-2" target="_blank">
+            <a href="<?= base_url('dokumentasi/cetak') . '?v=' . time() ?>" class="btn btn-danger btn-sm rounded-pill me-2" target="_blank">
                 <i class="bi bi-file-pdf"></i> Cetak PDF
             </a>
             <button class="btn btn-primary btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#modalTambah">

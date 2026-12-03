@@ -73,7 +73,7 @@
                     <input type="date" name="date" class="form-control border-2" value="<?= $current_date ?>" onchange="this.form.submit()">
                 </div>
                 <div>
-                    <a href="<?= base_url('monitoring/cetak_rekap_harian?date=' . $current_date) ?>" target="_blank" class="btn btn-danger">
+                    <a href="<?= base_url('monitoring/cetak_rekap_harian?date=' . $current_date . '&v=' . time()) ?>" target="_blank" class="btn btn-danger">
                         <i class="bi bi-file-earmark-pdf-fill me-1"></i> Cetak Pengumuman
                     </a>
                 </div>

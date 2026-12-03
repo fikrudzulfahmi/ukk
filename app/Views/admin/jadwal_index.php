@@ -105,13 +105,13 @@ $bulan = [
                 <h6 class="fw-bold text-dark mb-3">Cetak Jadwal & Presensi</h6>
                 <div class="d-grid gap-2">
 
-                    <a href="<?= base_url('jadwal/cetak_jadwal_kolektif') ?>" target="_blank" class="btn btn-outline-primary border-2 fw-bold">
+                    <a href="<?= base_url('jadwal/cetak_jadwal_kolektif') . '?v=' . time() ?>" target="_blank" class="btn btn-outline-primary border-2 fw-bold">
                         <i class="bi bi-printer-fill me-2"></i> Cetak Jadwal Kolektif
                     </a>
 
                     <hr class="my-2">
 
-                    <form action="<?= base_url('jadwal/cetak_presensi') ?>" method="get" target="_blank">
+                    <form action="<?= base_url('jadwal/cetak_presensi') . '?v=' . time() ?>" method="get" target="_blank">
                         <label class="small text-muted mb-1 d-block">Pilih Tanggal Presensi:</label>
                         <div class="input-group mb-2">
                             <input type="date" name="tanggal" class="form-control form-control-sm" required>
@@ -123,7 +123,7 @@ $bulan = [
 
                     <hr class="my-2">
 
-                    <form action="<?= base_url('jadwal/cetak_berita_acara') ?>" method="get" target="_blank">
+                    <form action="<?= base_url('jadwal/cetak_berita_acara') . '?v=' . time() ?>" method="get" target="_blank">
                         <label class="small text-muted mb-1 d-block">Pilih Tanggal Berita Acara:</label>
                         <div class="input-group mb-2">
                             <input type="date" name="tanggal" class="form-control form-control-sm" required>
@@ -137,7 +137,7 @@ $bulan = [
 
                     <div class="text-start">
                         <label class="small text-muted mb-1 d-block text-center">Kartu Peserta (Massal):</label>
-                        <a href="<?= base_url('jadwal/cetak_kartu_massal') ?>" target="_blank" class="btn btn-success btn-sm d-block fw-bold">
+                        <a href="<?= base_url('jadwal/cetak_kartu_massal') . '?v=' . time() ?>" target="_blank" class="btn btn-success btn-sm d-block fw-bold">
                             <i class="bi bi-person-badge-fill me-2"></i> Cetak Kartu Peserta
                         </a>
                     </div>

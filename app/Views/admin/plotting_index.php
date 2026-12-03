@@ -58,7 +58,7 @@
                 </div>
 
                 <div class="d-grid gap-2">
-                    <a href="<?= base_url('plotting/cetak-semua-jadwal-penguji') ?>" target="_blank" class="btn btn-primary fw-bold py-2">
+                    <a href="<?= base_url('plotting/cetak-semua-jadwal-penguji') . '?v=' . time() ?>" target="_blank" class="btn btn-primary fw-bold py-2">
                         <i class="bi bi-file-earmark-pdf-fill me-2"></i> Cetak Kolektif Semua Penguji
                     </a>
 
@@ -100,7 +100,7 @@
                             </button>
 
                             <div class="pe-3 d-flex align-items-center bg-white">
-                                <a href="<?= base_url('plotting/cetak-presensi/' . $tgl) ?>"
+                                <a href="<?= base_url('plotting/cetak-presensi/' . $tgl) . '?v=' . time() ?>"
                                     target="_blank"
                                     class="badge bg-soft-danger text-danger border border-danger px-2 me-2"
                                     style="font-size: 11px;">
