@@ -99,7 +99,153 @@ class ExamSecurity
                 ? (int) $event['batas_pelanggaran']
                 : 5,
             'izin_token_lama'   => (int) ($event['izin_token_lama'] ?? 0),
+            // Kunci-sementara (anti-curang BYOD): keluar layar/aplikasi = ujian
+            // dijeda sampai pengawas membuka. Default aktif.
+            'kunci_keluar'      => array_key_exists('kunci_keluar', $event) ? (int) $event['kunci_keluar'] : 1,
+            'pin_pengawas'      => (string) ($event['pin_pengawas'] ?? ''),
         ];
+    }
+
+    /**
+     * Apakah event sudah punya PIN pengawas (untuk membuka ujian yang dijeda)?
+     */
+    public function hasPin(int $id_event): bool
+    {
+        try {
+            $event = $this->db->table('events')->select('pin_pengawas')->where('id_event', $id_event)->get()->getRowArray();
+        } catch (\Throwable $e) {
+            return false;
+        }
+
+        return $event !== null && trim((string) ($event['pin_pengawas'] ?? '')) !== '';
+    }
+
+    /**
+     * Simpan PIN pengawas (hash). PIN kosong = fitur PIN dimatikan.
+     */
+    public function setPin(int $id_event, ?string $pin): bool
+    {
+        $pin = $pin === null ? '' : preg_replace('/\D/', '', $pin);
+
+        try {
+            if ($pin === '') {
+                $this->db->table('events')->where('id_event', $id_event)->update(['pin_pengawas' => null]);
+
+                return true;
+            }
+
+            $this->db->table('events')->where('id_event', $id_event)
+                ->update(['pin_pengawas' => password_hash($pin, PASSWORD_DEFAULT)]);
+
+            return true;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Cocokkan PIN pengawas. Mendukung nilai lama yang belum di-hash.
+     */
+    public function checkPin(int $id_event, string $pin): bool
+    {
+        $pin = preg_replace('/\D/', '', $pin);
+        if ($pin === '') {
+            return false;
+        }
+
+        try {
+            $event = $this->db->table('events')->select('pin_pengawas')->where('id_event', $id_event)->get()->getRowArray();
+        } catch (\Throwable $e) {
+            return false;
+        }
+
+        $simpan = trim((string) ($event['pin_pengawas'] ?? ''));
+        if ($simpan === '') {
+            return false;
+        }
+
+        if (str_starts_with($simpan, '$2y$') || str_starts_with($simpan, '$argon')) {
+            return password_verify($pin, $simpan);
+        }
+
+        // Nilai lama / diisi manual di DB: cocokkan apa adanya, lalu di-hash ulang.
+        if (hash_equals($simpan, $pin)) {
+            $this->setPin($id_event, $pin);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Jeda ujian: soal ditutup sampai pengawas membuka (PIN / panel admin).
+     * Waktu tetap berjalan karena deadline tidak disentuh.
+     */
+    public function lockSementara(array $sesi, string $alasan): bool
+    {
+        try {
+            if ($this->fieldExists('ujian_sesi', 'terkunci') === false) {
+                return false;
+            }
+
+            $sekarang = date('Y-m-d H:i:s');
+            $this->db->table('ujian_sesi')
+                ->where('id_sesi', (int) $sesi['id_sesi'])
+                ->where('terkunci', 0)
+                ->update([
+                    'terkunci'         => 1,
+                    'terkunci_at'      => $sekarang,
+                    'terkunci_alasan'  => mb_substr($alasan, 0, 60),
+                ]);
+
+            return true;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    public function unlockSementara(int $id_sesi): bool
+    {
+        try {
+            if ($this->fieldExists('ujian_sesi', 'terkunci') === false) {
+                return false;
+            }
+
+            $this->db->table('ujian_sesi')->where('id_sesi', $id_sesi)->update([
+                'terkunci'        => 0,
+                'terkunci_at'     => null,
+                'terkunci_alasan' => null,
+            ]);
+
+            return true;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Berapa kali PIN salah dicoba untuk sesi ini dalam 10 menit terakhir.
+     */
+    public function pinAttempts(int $id_sesi): int
+    {
+        try {
+            return $this->db->table('ujian_log')
+                ->where(['id_sesi' => $id_sesi, 'jenis' => 'pin_salah'])
+                ->where('created_at >=', date('Y-m-d H:i:s', time() - 600))
+                ->countAllResults();
+        } catch (\Throwable $e) {
+            return 0;
+        }
+    }
+
+    public function fieldExists(string $table, string $field): bool
+    {
+        try {
+            return (bool) $this->db->fieldExists($field, $table);
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     /**
@@ -311,6 +457,25 @@ class ExamSecurity
 
         if ($sesi && strtotime($sesi['deadline_at']) <= time()) {
             $this->finish($sesi);
+        }
+    }
+
+    /**
+     * Catat kejadian ke ujian_log TANPA menambah hitungan pelanggaran.
+     * Dipakai untuk PIN salah / dibuka pengawas (audit, bukan hukuman).
+     */
+    public function logEvent(array $sesi, string $jenis, ?string $keterangan = null): void
+    {
+        try {
+            $this->db->table('ujian_log')->insert([
+                'id_sesi'    => (int) $sesi['id_sesi'],
+                'id_siswa'   => (int) $sesi['id_siswa'],
+                'jenis'      => mb_substr($jenis, 0, 40),
+                'keterangan' => $keterangan ? mb_substr($keterangan, 0, 255) : null,
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+        } catch (\Throwable $e) {
+            // log tidak boleh menggagalkan alur ujian
         }
     }
 

@@ -411,6 +411,10 @@
                     </a>
 
                     <?php if (session()->get('role') == 'admin'): ?>
+                        <a href="<?= base_url('pengawasan') ?>" class="nav-link <?= (url_is('pengawasan*') ? 'active' : '') ?>">
+                            <i class="bi bi-eye-fill"></i>
+                            <span class="nav-text">Pengawasan Ujian</span>
+                        </a>
                         <a href="<?= base_url('nilai_teori') ?>" class="nav-link <?= (url_is('nilai_teori*') ? 'active' : '') ?>">
                             <i class="bi bi-journal-check"></i>
                             <span class="nav-text">Nilai Teori</span>

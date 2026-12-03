@@ -102,6 +102,12 @@ $routes->group('nilai_teori', ['filter' => ['auth', 'admin']], function ($routes
     $routes->post('simpan_ajax', 'Penilaian::simpan_teori_ajax');
 });
 
+// Panel pengawasan: buka ujian yang dijeda (keluar layar penuh / pindah aplikasi)
+$routes->group('pengawasan', ['filter' => ['auth', 'csrf']], function ($routes) {
+    $routes->get('/', 'Pengawasan::index');
+    $routes->post('buka/(:num)', 'Pengawasan::buka/$1');
+});
+
 $routes->group('monitoring', ['filter' => ['auth', 'admin']], function ($routes) {
     // URL: base_url('monitoring/matriks')
     $routes->get('matriks', 'Penilaian::monitoring_matriks');
@@ -164,6 +170,7 @@ $routes->get('ujian/mulai/(:num)/(:any)', 'Ujian::mulai_legacy/$1/$2');
 $routes->post('ujian/simpan_ajax', 'Ujian::simpan_ajax');
 $routes->post('ujian/selesai', 'Ujian::selesai');
 $routes->post('ujian/lapor', 'Ujian::lapor');
+$routes->post('ujian/buka_pin', 'Ujian::buka_pin');
 $routes->get('ujian/status/(:segment)', 'Ujian::status/$1');
 $routes->get('ujian/hasil/(:segment)', 'Ujian::hasil/$1');
 $routes->get('ujian/hasil_praktek/(:segment)/(:segment)', 'Ujian::hasil_praktek/$1/$2');

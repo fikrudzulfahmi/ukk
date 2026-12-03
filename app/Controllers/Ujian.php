@@ -42,6 +42,12 @@ class Ujian extends BaseController
             return $this->halamanInfo('Akses Tidak Sah', 'Token ujian tidak valid. Minta panitia mencetak ulang kartu peserta Anda.', 403);
         }
 
+        // Admin yang memindai kartu peserta tidak ikut mengerjakan soal:
+        // yang tampil adalah tombol buka kunci untuk siswa tersebut.
+        if ($this->isAdminScan()) {
+            return $this->halamanAdminScan($siswa);
+        }
+
         return $this->jalankanUjian($siswa);
     }
 
@@ -130,7 +136,50 @@ class Ujian extends BaseController
             'token'       => $this->exam->tokenFor($siswa),
             'deadline'    => strtotime($sesi['deadline_at']) * 1000, // JS pakai milidetik
             'pelanggaran' => (int) $sesi['pelanggaran'],
+            'terkunci'    => (int) ($sesi['terkunci'] ?? 0),
+            'kunci_keluar' => (int) $hasil['settings']['kunci_keluar'],
+            'punya_pin'   => $this->exam->hasPin((int) $id_event),
         ]);
+    }
+
+    /**
+     * Halaman admin saat memindai kartu peserta siswa: tombol buka kunci saja.
+     */
+    protected function halamanAdminScan(array $siswa)
+    {
+        $db       = \Config\Database::connect();
+        $id_siswa = (int) $siswa['id_siswa'];
+        $id_event = (int) $this->exam->eventIdForSiswa($id_siswa);
+
+        $sesi = $db->table('ujian_sesi')
+            ->where(['id_siswa' => $id_siswa, 'status' => 'aktif'])
+            ->orderBy('id_sesi', 'DESC')
+            ->get()->getRowArray();
+
+        $nilai = $db->table('nilai_teori')
+            ->where(['id_siswa' => $id_siswa, 'id_event' => $id_event])
+            ->get()->getRowArray();
+
+        $log = $db->table('ujian_log')
+            ->where('id_siswa', $id_siswa)
+            ->orderBy('id_log', 'DESC')
+            ->get(10)->getResultArray();
+
+        return view('ujian/admin_scan', [
+            'siswa'  => $siswa,
+            'sesi'   => $sesi,
+            'nilai'  => $nilai,
+            'log'    => $log,
+            'token'  => $this->exam->tokenFor($siswa),
+            'csrf'   => csrf_token(),
+        ]);
+    }
+
+    protected function isAdminScan(): bool
+    {
+        $role = (string) session()->get('role');
+
+        return session()->get('logged_in') && in_array($role, ['admin', 'penguji'], true);
     }
 
     /**
@@ -261,6 +310,15 @@ class Ujian extends BaseController
 
         $hasil = $this->exam->logViolation($cek['sesi'], $jenis, (string) $this->request->getPost('keterangan'));
 
+        $settings   = $this->exam->eventSettings((int) $cek['sesi']['id_event']);
+        $terkunci   = false;
+
+        // Keluar layar penuh / berpindah aplikasi = ujian dijeda, bukan hanya dicatat.
+        // Deadline tetap berjalan, jadi jeda ini memakan waktu peserta.
+        if (in_array($jenis, ['keluar_fullscreen', 'pindah_tab'], true) && $settings['kunci_keluar'] === 1) {
+            $terkunci = $this->exam->lockSementara($cek['sesi'], $jenis);
+        }
+
         $siswa = \Config\Database::connect()->table('siswa')->where('id_siswa', (int) $cek['sesi']['id_siswa'])->get()->getRowArray();
         $token = $siswa ? $this->exam->tokenFor($siswa) : null;
 
@@ -268,7 +326,62 @@ class Ujian extends BaseController
             'status'      => $hasil['locked'] ? 'locked' : 'ok',
             'pelanggaran' => $hasil['pelanggaran'],
             'batas'       => $hasil['batas'],
+            'terkunci'    => $terkunci,
+            'punya_pin'   => $this->exam->hasPin((int) $cek['sesi']['id_event']),
             'redirect'    => $hasil['locked'] ? base_url('ujian/status/' . $token) : null,
+        ]);
+    }
+
+    /**
+     * Buka jeda ujian dengan PIN pengawas yang diketik di perangkat siswa.
+     * Dibatasi 5 percobaan salah per 10 menit per sesi.
+     */
+    public function buka_pin()
+    {
+        if (!$this->exam->ready()) {
+            return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Skema ujian belum siap.']);
+        }
+
+        if (!$this->nonceValid()) {
+            return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Sesi halaman kedaluwarsa. Muat ulang halaman ujian.']);
+        }
+
+        $state = $this->exam->currentSession();
+        if ($state['state'] !== 'active') {
+            return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Sesi ujian tidak aktif.']);
+        }
+
+        $sesi = $state['sesi'];
+        if ((int) ($sesi['terkunci'] ?? 0) !== 1) {
+            return $this->response->setJSON(['status' => 'ok', 'message' => 'Ujian tidak sedang dijeda.']);
+        }
+
+        if ($this->exam->pinAttempts((int) $sesi['id_sesi']) >= 5) {
+            return $this->response->setStatusCode(429)->setJSON([
+                'status'  => 'error',
+                'message' => 'Terlalu banyak PIN salah. Panggil pengawas untuk membuka dari panel admin.',
+            ]);
+        }
+
+        $pin = (string) $this->request->getPost('pin');
+
+        if (!$this->exam->checkPin((int) $sesi['id_event'], $pin)) {
+            $this->exam->logEvent($sesi, 'pin_salah', 'PIN pengawas salah');
+            $sisa = max(0, 4 - $this->exam->pinAttempts((int) $sesi['id_sesi']));
+
+            return $this->response->setStatusCode(403)->setJSON([
+                'status'  => 'error',
+                'message' => 'PIN salah. Sisa ' . $sisa . ' percobaan sebelum harus lewat panel pengawas.',
+            ]);
+        }
+
+        $this->exam->unlockSementara((int) $sesi['id_sesi']);
+        $this->exam->logEvent($sesi, 'dibuka_pin', 'Dibuka dengan PIN pengawas');
+
+        return $this->response->setJSON([
+            'status'     => 'ok',
+            'message'    => 'Ujian dilanjutkan.',
+            'sisa_waktu' => $this->exam->remaining($sesi),
         ]);
     }
 
@@ -441,6 +554,11 @@ class Ujian extends BaseController
 
         if ($state['state'] === 'selesai') {
             return ['error' => ['status' => 'locked', 'message' => 'Ujian sudah dikunci.']];
+        }
+
+        // Ujian dijeda (peserta keluar layar/aplikasi): hanya pengawas yang boleh membuka.
+        if ((int) ($state['sesi']['terkunci'] ?? 0) === 1) {
+            return ['error' => ['status' => 'terkunci', 'message' => 'Ujian dijeda. Minta pengawas membuka dengan PIN.']];
         }
 
         return ['sesi' => $state['sesi']];

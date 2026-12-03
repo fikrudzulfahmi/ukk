@@ -353,11 +353,23 @@
     </div>
 
     <div class="fs-overlay" id="fsOverlay">
-        <div>
-            <i class="bi bi-fullscreen-exit display-4 d-block mb-3"></i>
-            <h5 class="fw-bold mb-2">Kembali ke layar penuh</h5>
-            <p class="mb-3 small opacity-75">Ujian dijalankan dalam mode layar penuh. Tekan tombol di bawah untuk melanjutkan.</p>
-            <button type="button" class="btn btn-success px-4" id="btnResumeFs">Kembali ke Layar Penuh</button>
+        <div style="max-width:440px;width:100%">
+            <i class="bi bi-shield-lock-fill display-4 d-block mb-3"></i>
+            <h5 class="fw-bold mb-2">Ujian dijeda</h5>
+            <p class="mb-2 small opacity-75" id="lockReason">Anda keluar dari layar ujian. Waktu tetap berjalan.</p>
+            <p class="fw-bold mb-3" style="font-size:1.6rem;letter-spacing:.05em"><span id="lockTimer">--:--</span></p>
+
+            <div id="pinWrap" class="d-none">
+                <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="form-control form-control-lg text-center mb-2"
+                    id="pinInput" placeholder="PIN pengawas" autocomplete="off">
+                <button type="button" class="btn btn-success w-100 py-2 fw-semibold" id="btnPin">
+                    <i class="bi bi-unlock-fill me-1"></i> Buka &amp; Lanjutkan
+                </button>
+                <p class="small text-warning mt-2 mb-0" id="pinError"></p>
+            </div>
+
+            <p class="small opacity-75 mt-3 mb-0" id="lockInfo">Panggil pengawas untuk membuka ujian Anda.</p>
+            <button type="button" class="btn btn-link text-white-50 btn-sm mt-2 d-none" id="btnResumeFs">Kembali ke layar penuh</button>
         </div>
     </div>
 
@@ -370,6 +382,10 @@
             const DEADLINE    = <?= (int) $deadline ?>;
             const MODE_KETAT  = <?= (int) $settings['mode_ketat'] ?>;
             const BATAS       = <?= (int) $settings['batas_pelanggaran'] ?>;
+            const URL_BUKA_PIN = "<?= base_url('ujian/buka_pin') ?>";
+            const PUNYA_PIN    = <?= (int) ($punya_pin ?? 0) ?>;
+            const KUNCI_KELUAR = <?= (int) ($kunci_keluar ?? 1) ?>;
+            const TERKUNCI_AWAL = <?= (int) ($terkunci ?? 0) ?>;
 
             let sedangKirim = false;
             let ujianSelesai = false;
@@ -412,6 +428,10 @@
                         .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, body: j }; }); })
                         .then(function (r) {
                             if (!r.ok || r.body.status !== 'saved') {
+                                if (r.body.status === 'terkunci') {
+                                    tampilkanJeda('Ujian dijeda. Minta pengawas membuka.');
+                                    return;
+                                }
                                 tampilkanPesanPesan(r.body.message || 'Jawaban gagal disimpan. Periksa koneksi Anda.');
                                 return;
                             }
@@ -425,6 +445,7 @@
 
             // ---------------- timer server ----------------
             const timerEl = document.getElementById('timer');
+            const timerLock = document.getElementById('lockTimer');
             const timerBox = document.getElementById('timerBox');
             let sudahPeringat5 = false;
             let sudahPeringat1 = false;
@@ -434,6 +455,7 @@
                 const m = String(Math.floor(sisa / 60)).padStart(2, '0');
                 const s = String(sisa % 60).padStart(2, '0');
                 timerEl.textContent = m + ':' + s;
+                if (timerLock) timerLock.textContent = m + ':' + s;
 
                 timerBox.classList.toggle('warn', sisa <= 300 && sisa > 60);
                 timerBox.classList.toggle('danger', sisa <= 60);
@@ -474,6 +496,9 @@
                             document.getElementById('violationInfo').textContent =
                                 'Pelanggaran tercatat: ' + j.pelanggaran + (MODE_KETAT ? ' / ' + j.batas : '');
                         }
+                        if (j.terkunci) {
+                            tampilkanJeda('Anda keluar dari layar ujian. Waktu tetap berjalan.');
+                        }
                         if (MODE_KETAT && j.pelanggaran >= j.batas) {
                             ujianSelesai = true;
                             window.location.href = j.redirect || '/';
@@ -490,10 +515,12 @@
                 } else if (waktuSembunyi) {
                     const lama = Date.now() - waktuSembunyi;
                     waktuSembunyi = 0;
-                    // Abaikan kedip singkat (< 1,5 detik): notifikasi/rotasi layar.
-                    if (lama > 1500) {
+                    // Abaikan kedip singkat (< 2 detik): notifikasi/rotasi layar.
+                    if (lama > 2000) {
                         lapor('pindah_tab', 'Keluar halaman ' + Math.round(lama / 1000) + ' detik');
-                        if (MODE_KETAT) {
+                        if (KUNCI_KELUAR) {
+                            tampilkanJeda('Anda berpindah aplikasi. Waktu tetap berjalan.');
+                        } else if (MODE_KETAT) {
                             Toast.fire({ icon: 'warning', title: 'Berpindah aplikasi tercatat' });
                         }
                     }
@@ -502,33 +529,112 @@
 
             document.addEventListener('copy', function () { lapor('copy', 'Percobaan menyalin soal'); });
 
-            // ---------------- layar penuh (bukan alat kunci) ----------------
+            // ---------------- layar penuh + kunci jeda ----------------
             const btnFs = document.getElementById('btnFullscreen');
             const overlay = document.getElementById('fsOverlay');
             const btnResume = document.getElementById('btnResumeFs');
+            const pinWrap = document.getElementById('pinWrap');
+            const pinInput = document.getElementById('pinInput');
+            const pinError = document.getElementById('pinError');
+            const lockReason = document.getElementById('lockReason');
+            const lockInfo = document.getElementById('lockInfo');
+            const btnPin = document.getElementById('btnPin');
+
+            let sedangJeda = false;
 
             function masukFullscreen() {
                 const el = document.documentElement;
                 const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
                 if (req) {
-                    try { req.call(el); } catch (e) {}
+                    try {
+                        const p = req.call(el);
+                        if (p && typeof p.catch === 'function') p.catch(function () {});
+                    } catch (e) {}
                 }
             }
 
-            btnFs.addEventListener('click', masukFullscreen);
-            btnResume.addEventListener('click', function () {
+            function tampilkanJeda(alasan) {
+                if (ujianSelesai) return;
+                sedangJeda = true;
+                lockReason.textContent = alasan;
+                pinWrap.classList.toggle('d-none', !PUNYA_PIN);
+                btnResume.classList.toggle('d-none', PUNYA_PIN || !KUNCI_KELUAR);
+                lockInfo.textContent = PUNYA_PIN
+                    ? 'PIN dipegang pengawas. Tanpa PIN, pengawas bisa membuka dari panel admin.'
+                    : 'Panggil pengawas untuk membuka ujian Anda dari panel admin.';
+                pinError.textContent = '';
+                overlay.classList.add('show');
+                document.body.style.overflow = 'hidden';
+                if (PUNYA_PIN) {
+                    setTimeout(function () { pinInput.focus(); }, 50);
+                }
+            }
+
+            function tutupJeda() {
+                sedangJeda = false;
                 overlay.classList.remove('show');
+                document.body.style.overflow = '';
+                pinInput.value = '';
+                pinError.textContent = '';
+            }
+
+            function cobaPin() {
+                if (!sedangJeda) return;
+                const pin = (pinInput.value || '').replace(/\D/g, '');
+                if (!pin) {
+                    pinError.textContent = 'Masukkan PIN pengawas.';
+                    return;
+                }
+
+                btnPin.disabled = true;
+                btnPin.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Memeriksa...';
+
+                postForm(URL_BUKA_PIN, { pin: pin })
+                    .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, body: j }; }); })
+                    .then(function (r) {
+                        btnPin.disabled = false;
+                        btnPin.innerHTML = '<i class="bi bi-unlock-fill me-1"></i> Buka &amp; Lanjutkan';
+
+                        if (r.ok && r.body.status === 'ok') {
+                            tutupJeda();
+                            masukFullscreen();
+                            Toast.fire({ icon: 'success', title: 'Ujian dilanjutkan' });
+                            return;
+                        }
+
+                        pinError.textContent = r.body.message || 'PIN salah.';
+                        pinInput.value = '';
+                        pinInput.focus();
+                    })
+                    .catch(function () {
+                        btnPin.disabled = false;
+                        btnPin.innerHTML = '<i class="bi bi-unlock-fill me-1"></i> Buka &amp; Lanjutkan';
+                        pinError.textContent = 'Koneksi bermasalah. Coba lagi.';
+                    });
+            }
+
+            btnFs.addEventListener('click', masukFullscreen);
+            btnPin.addEventListener('click', cobaPin);
+            pinInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') { e.preventDefault(); cobaPin(); }
+            });
+            btnResume.addEventListener('click', function () {
                 masukFullscreen();
+                tutupJeda();
             });
 
             document.addEventListener('fullscreenchange', function () {
-                if (ujianSelesai) return;
-                const penuh = !!document.fullscreenElement;
-                if (!penuh && MODE_KETAT) {
-                    overlay.classList.add('show');
+                if (ujianSelesai || !KUNCI_KELUAR) return;
+                if (!document.fullscreenElement) {
+                    tampilkanJeda('Anda keluar dari layar penuh. Waktu tetap berjalan.');
                     lapor('keluar_fullscreen', 'Keluar dari layar penuh');
                 }
             });
+
+            // Layar dikunci langsung bila server sudah menandai sesi ini dijeda
+            if (TERKUNCI_AWAL === 1) {
+                tampilkanJeda('Ujian Anda dijeda. Minta pengawas membuka dengan PIN.');
+            }
 
             // ---------------- selesai ----------------
             function kunciUjian(otomatis) {

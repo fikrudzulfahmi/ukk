@@ -143,6 +143,8 @@ if (tableExists($db, $prfx . 'events')) {
     addColumn($db, $t, 'mode_ketat', 'TINYINT NOT NULL DEFAULT 0');
     addColumn($db, $t, 'batas_pelanggaran', 'INT NOT NULL DEFAULT 5');
     addColumn($db, $t, 'izin_token_lama', 'TINYINT NOT NULL DEFAULT 0');
+    addColumn($db, $t, 'kunci_keluar', 'TINYINT NOT NULL DEFAULT 1');
+    addColumn($db, $t, 'pin_pengawas', 'VARCHAR(255) NULL');
 } else {
     out('  ! tabel events tidak ditemukan, patch pengaturan event dilewati');
 }
@@ -162,6 +164,9 @@ if (!tableExists($db, $t)) {
         ip VARCHAR(45) NULL,
         user_agent VARCHAR(255) NULL,
         device VARCHAR(32) NULL,
+        terkunci TINYINT NOT NULL DEFAULT 0,
+        terkunci_at DATETIME NULL,
+        terkunci_alasan VARCHAR(60) NULL,
         status ENUM('aktif','selesai','digantikan') NOT NULL DEFAULT 'aktif',
         PRIMARY KEY (id_sesi),
         KEY idx_siswa_event (id_siswa, id_event),
@@ -171,6 +176,9 @@ if (!tableExists($db, $t)) {
 } else {
     out('  = tabel ujian_sesi sudah ada');
     addColumn($db, $t, 'device', 'VARCHAR(32) NULL AFTER user_agent');
+    addColumn($db, $t, 'terkunci', 'TINYINT NOT NULL DEFAULT 0 AFTER device');
+    addColumn($db, $t, 'terkunci_at', 'DATETIME NULL AFTER terkunci');
+    addColumn($db, $t, 'terkunci_alasan', 'VARCHAR(60) NULL AFTER terkunci_at');
 }
 
 // 4. Tabel log pelanggaran

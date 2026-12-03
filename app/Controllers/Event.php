@@ -68,12 +68,31 @@ class Event extends BaseController
             return ($v < $min || $v > $max) ? $default : $v;
         };
 
-        return [
+        $fields = [
             'durasi_teori'      => $angka($this->request->getPost('durasi_teori'), 5, 300, 60),
             'mode_ketat'        => $this->request->getPost('mode_ketat') === '1' ? 1 : 0,
             'batas_pelanggaran' => $angka($this->request->getPost('batas_pelanggaran'), 1, 50, 5),
             'izin_token_lama'   => $this->request->getPost('izin_token_lama') === '1' ? 1 : 0,
         ];
+
+        if ($db->fieldExists('kunci_keluar', 'events')) {
+            $fields['kunci_keluar'] = $this->request->getPost('kunci_keluar') === '0' ? 0 : 1;
+        }
+
+        // PIN pengawas: kosong = tidak diubah, "hapus" = hapus PIN.
+        if ($db->fieldExists('pin_pengawas', 'events')) {
+            $pin = trim((string) $this->request->getPost('pin_pengawas'));
+            if (strtolower($pin) === 'hapus') {
+                $fields['pin_pengawas'] = null;
+            } elseif ($pin !== '') {
+                $angkaPin = preg_replace('/\D/', '', $pin);
+                if (strlen($angkaPin) >= 4 && strlen($angkaPin) <= 8) {
+                    $fields['pin_pengawas'] = password_hash($angkaPin, PASSWORD_DEFAULT);
+                }
+            }
+        }
+
+        return $fields;
     }
 
     public function activate($id)

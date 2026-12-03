@@ -177,12 +177,27 @@
                             </div>
                         </div>
                         <div class="mb-3">
+                            <label class="form-label">Saat Peserta Keluar Layar / Pindah Aplikasi</label>
+                            <select name="kunci_keluar" class="form-select">
+                                <option value="1" <?= (int) ($e['kunci_keluar'] ?? 1) === 1 ? 'selected' : '' ?>>Jeda ujian — hanya pengawas yang bisa membuka</option>
+                                <option value="0" <?= (int) ($e['kunci_keluar'] ?? 1) === 0 ? 'selected' : '' ?>>Catat saja — peserta lanjut sendiri</option>
+                            </select>
+                            <div class="form-text">Jeda memakan waktu peserta: timer tetap berjalan selama ujian ditutup.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">PIN Pengawas <span class="text-muted fw-normal">(4–8 angka)</span></label>
+                            <input type="text" name="pin_pengawas" inputmode="numeric" pattern="[0-9]*" maxlength="8"
+                                class="form-control" autocomplete="off"
+                                placeholder="<?= !empty($e['pin_pengawas']) ? 'Sudah diatur — kosongkan bila tidak diubah' : 'Belum diatur' ?>">
+                            <div class="form-text">Diketik pengawas di HP peserta untuk melanjutkan ujian yang dijeda. Tanpa PIN, hanya panel Pengawasan yang bisa membuka. Isi <code>hapus</code> untuk menghapus PIN.</div>
+                        </div>
+                        <div class="mb-3">
                             <label class="form-label">Mode Ketat</label>
                             <select name="mode_ketat" class="form-select">
                                 <option value="0" <?= (int) ($e['mode_ketat'] ?? 0) === 0 ? 'selected' : '' ?>>Longgar — pelanggaran hanya dicatat</option>
-                                <option value="1" <?= (int) ($e['mode_ketat'] ?? 0) === 1 ? 'selected' : '' ?>>Ketat — ujian terkunci saat batas tercapai</option>
+                                <option value="1" <?= (int) ($e['mode_ketat'] ?? 0) === 1 ? 'selected' : '' ?>>Ketat — ujian dikunci permanen saat batas tercapai</option>
                             </select>
-                            <div class="form-text">Mode longgar disarankan: keluar layar penuh bisa terjadi karena notifikasi atau telepon.</div>
+                            <div class="form-text">Terpisah dari jeda: mode ketat mengunci nilai, bukan sekadar menutup soal sementara.</div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Token Lama (md5 NISN)</label>
