@@ -1,0 +1,47 @@
+name: Diagnosa Hosting (manual)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: diag-ukk
+  cancel-in-progress: false
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Diagnosa via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          envs: DEPLOY_PATH
+          command_timeout: 5m
+          script: |
+            set -u
+            echo "--- HOME: $HOME"
+            echo "--- KANDIDAT REPO"
+            find "$HOME" -maxdepth 5 -type d -name .git 2>/dev/null | sed 's#/.git$##'
+            APP="${DEPLOY_PATH:-}"
+            echo "--- DEPLOY_PATH=$APP"
+            [ -d "$APP/.git" ] && cd "$APP"
+            echo "--- HEAD: $(git rev-parse --short HEAD 2>/dev/null) $(git log -1 --pretty=%s 2>/dev/null)"
+            echo "--- SEMUA pdf_layout.php DI HOME"
+            find "$HOME" -maxdepth 8 -name pdf_layout.php 2>/dev/null -printf '%TY-%Tm-%Td %TH:%TM %10s %p\n'
+            echo "--- ISI KOP DI REPO DEPLOY"
+            grep -n "SMKS ISLAM\|MENENGAH KEJURUAN\|AKREDITASI\|TERAKREDITASI" app/Views/layout/pdf_layout.php 2>/dev/null | head -12
+            echo "--- mtime layout: $(stat -c '%y %s' app/Views/layout/pdf_layout.php 2>/dev/null)"
+            echo "--- DOKUMEN ROOT"
+            ls -la "$HOME" 2>/dev/null | head -20
+            echo "--- SYMLINK DI HOME"
+            find "$HOME" -maxdepth 4 -type l -printf '%p -> %l\n' 2>/dev/null | head -20
+            echo "--- OPCACHE (web php)"
+            (php -i 2>/dev/null | grep -E "opcache.(enable|validate_timestamps|revalidate_freq)" | head -6) || echo "php -i gagal"
+            echo "--- HIT LOKAL PDF (tanpa login)"
+            curl -s -o /dev/null -w 'root=%{http_code}\n' --max-time 15 "https://ukk.ingintau.my.id/"
+            echo "--- SELESAI DIAGNOSA"
