@@ -68,16 +68,16 @@
     --uk-muted: #495653;
     --uk-faint: #727E7B;
 
-    /* Shapes & Elevation */
-    --uk-radius: 20px;
+    /* Shapes & Elevation (Stitch Sage & Ochre) */
+    --uk-radius: 24px;
     --uk-radius-lg: 24px;
     --uk-radius-sm: 12px;
     --uk-radius-xs: 10px;
     --uk-radius-pill: 9999px;
 
     --uk-shadow-xs: 0 1px 2px 0 rgba(27, 36, 34, 0.04);
-    --uk-shadow-sm: 0 2px 10px -2px rgba(27, 36, 34, 0.04), 0 1px 3px 0 rgba(27, 36, 34, 0.03);
-    --uk-shadow: 0 8px 24px -6px rgba(27, 36, 34, 0.07), 0 2px 6px -2px rgba(27, 36, 34, 0.04);
+    --uk-shadow-sm: 0 2px 10px -2px rgba(27, 36, 34, 0.05), 0 1px 3px 0 rgba(27, 36, 34, 0.03);
+    --uk-shadow: 0 8px 24px -6px rgba(27, 36, 34, 0.08), 0 2px 6px -2px rgba(27, 36, 34, 0.04);
     --uk-shadow-lg: 0 18px 42px -10px rgba(27, 36, 34, 0.14), 0 4px 12px -4px rgba(27, 36, 34, 0.05);
 
     /* Bootstrap 5 Overrides Bridge */
@@ -133,6 +133,28 @@ h1, h2, h3, h4, h5, h6,
     font-variant-numeric: tabular-nums;
 }
 
+.material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 20px;
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.material-symbols-outlined.ms-fill {
+    font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
 a { text-decoration: none; }
 a:hover { text-decoration: none; }
 ::selection { background: rgba(212, 164, 52, 0.28); color: var(--uk-ink); }
@@ -148,18 +170,17 @@ a:hover { text-decoration: none; }
 .bg-light { background-color: var(--uk-surface-low) !important; }
 .border, .border-top, .border-bottom, .border-start, .border-end { border-color: var(--uk-line) !important; }
 
-/* ------------------------------ Editorial Cards ------------------------------ */
+/* ------------------------------ Editorial Cards (Stitch Borderless Pure White) ------------------------------ */
 .card, .uk-card {
     background: var(--uk-surface);
-    border: 1px solid rgba(212, 223, 220, 0.75);
+    border: none;
     border-radius: var(--uk-radius) !important;
     box-shadow: var(--uk-shadow-sm);
-    transition: box-shadow .22s ease, transform .22s ease, border-color .22s ease;
+    transition: box-shadow .22s ease, transform .22s ease;
 }
 
 .card:hover, .uk-card:hover {
     box-shadow: var(--uk-shadow);
-    border-color: var(--uk-line-strong);
 }
 
 .card-header, .uk-card-header {
@@ -229,56 +250,95 @@ a:hover { text-decoration: none; }
 /* Featured Ochre Gold Card */
 .uk-stat--gold {
     background: var(--uk-gold);
-    border-color: transparent;
+    border: none;
     color: var(--uk-on-gold);
-    box-shadow: 0 12px 28px -12px rgba(122, 89, 0, 0.45);
+    box-shadow: 0 10px 24px -12px rgba(122, 89, 0, 0.42);
 }
-.uk-stat--gold .uk-stat__label { color: rgba(38, 25, 0, 0.78); }
+.uk-stat--gold .uk-stat__label { color: var(--uk-on-gold); }
 .uk-stat--gold .uk-stat__value { color: var(--uk-on-gold); }
 .uk-stat--gold .uk-stat__icon {
-    background: rgba(38, 25, 0, 0.12);
+    background: rgba(38, 25, 0, 0.1);
     color: var(--uk-on-gold);
 }
-.uk-stat--gold .uk-stat__unit { color: rgba(38, 25, 0, 0.65) !important; }
+.uk-stat--gold .uk-stat__unit { color: rgba(38, 25, 0, 0.78) !important; }
 
 /* Deep Slate-Teal Card */
 .uk-stat--dark {
     background: var(--uk-brand);
-    border-color: transparent;
+    border: none;
     color: #FFFFFF;
-    box-shadow: 0 12px 28px -12px rgba(38, 59, 54, 0.5);
+    box-shadow: 0 10px 24px -12px rgba(38, 59, 54, 0.48);
 }
-.uk-stat--dark .uk-stat__label { color: rgba(232, 241, 238, 0.78); }
+.uk-stat--dark .uk-stat__label { color: var(--uk-brand-on-container); }
 .uk-stat--dark .uk-stat__value { color: #FFFFFF; }
 .uk-stat--dark .uk-stat__icon {
-    background: rgba(212, 164, 52, 0.2);
+    background: rgba(212, 164, 52, 0.18);
     color: var(--uk-gold);
 }
-.uk-stat--dark .uk-stat__unit { color: rgba(232, 241, 238, 0.7) !important; }
+.uk-stat--dark .uk-stat__unit { color: rgba(232, 241, 238, 0.8) !important; }
 
 /* Primary Container Card */
 .uk-stat--slate {
     background: var(--uk-brand-container);
-    border-color: transparent;
+    border: none;
     color: #FFFFFF;
-    box-shadow: 0 12px 28px -12px rgba(61, 82, 77, 0.45);
+    box-shadow: 0 10px 24px -12px rgba(61, 82, 77, 0.42);
 }
-.uk-stat--slate .uk-stat__label { color: rgba(232, 241, 238, 0.8); }
+.uk-stat--slate .uk-stat__label { color: var(--uk-brand-on-container); }
 .uk-stat--slate .uk-stat__value { color: #FFFFFF; }
 .uk-stat--slate .uk-stat__icon {
-    background: rgba(212, 164, 52, 0.22);
+    background: rgba(212, 164, 52, 0.18);
     color: var(--uk-gold);
 }
-.uk-stat--slate .uk-stat__unit { color: rgba(232, 241, 238, 0.72) !important; }
+.uk-stat--slate .uk-stat__unit { color: rgba(232, 241, 238, 0.8) !important; }
 
 /* Clean White Card */
 .uk-stat--white {
     background: var(--uk-surface);
+    border: none;
     color: var(--uk-ink);
 }
 .uk-stat--white .uk-stat__icon {
     background: var(--uk-teal-soft);
     color: var(--uk-teal);
+}
+
+/* Exact Stitch KPI Card Layout */
+.uk-stat--stitch {
+    border-radius: 24px;
+    padding: 1.45rem 1.5rem;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: .85rem;
+    height: 100%;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.uk-stat--stitch:hover {
+    transform: translateY(-2px);
+}
+.uk-stat--stitch .uk-stat__label {
+    font-size: .86rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.uk-stat--stitch .uk-stat__value {
+    font-family: 'Wix Madefor Display', sans-serif;
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}
+.uk-stat--stitch .uk-stat__meta {
+    font-size: .78rem;
+    font-weight: 500;
+}
+.uk-stat--stitch .uk-stat__glyph {
+    font-size: 24px;
+    line-height: 1;
 }
 
 /* Backward-compatible legacy stat modifiers mapped to Sage & Ochre */
@@ -723,21 +783,19 @@ table.dataTable.no-footer { border-bottom: 1px solid var(--uk-line) !important; 
 .swal2-styled.swal2-confirm { border-radius: 12px !important; background: var(--uk-brand) !important; }
 .swal2-styled.swal2-cancel { border-radius: 12px !important; }
 
-/* ------------------------------ Mobile Bottom Bar Navigation ------------------------------ */
+/* ------------------------------ Mobile Bottom Bar Navigation (Stitch Dark Slate-Teal + Gold Pill) ------------------------------ */
 .uk-bottom-bar {
     display: none;
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    height: 66px;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-top: 1px solid var(--uk-line);
+    min-height: 66px;
+    background: var(--uk-brand-container);
+    color: var(--uk-brand-on-container);
     z-index: 1040;
-    box-shadow: 0 -4px 18px rgba(27, 36, 34, 0.06);
-    padding: 0 0.5rem;
+    box-shadow: 0 -6px 24px rgba(27, 36, 34, 0.22);
+    padding: 6px 0.6rem env(safe-area-inset-bottom, 6px);
 }
 
 .uk-bottom-bar-nav {
@@ -748,40 +806,55 @@ table.dataTable.no-footer { border-bottom: 1px solid var(--uk-line) !important; 
     margin: 0;
     padding: 0;
     list-style: none;
+    gap: 2px;
 }
 
 .uk-bottom-bar-item {
     flex: 1;
-    text-align: center;
+    display: flex;
+    justify-content: center;
 }
 
 .uk-bottom-link {
-    display: flex;
+    display: inline-flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 2px;
     text-decoration: none;
-    color: var(--uk-faint);
+    color: rgba(232, 241, 238, 0.85);
     font-size: 0.68rem;
     font-weight: 600;
-    padding: 6px 0;
-    transition: color 0.15s ease;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+    white-space: nowrap;
 }
 
-.uk-bottom-link i {
-    font-size: 1.25rem;
+.uk-bottom-link i,
+.uk-bottom-link .material-symbols-outlined {
+    font-size: 20px;
     line-height: 1;
 }
 
-.uk-bottom-link.active {
-    color: var(--uk-brand);
+.uk-bottom-link:hover {
+    color: #FFFFFF;
 }
 
-.uk-bottom-link.active i {
-    color: var(--uk-gold-dark);
-    transform: translateY(-2px);
-    transition: transform 0.2s ease;
+.uk-bottom-link.active {
+    background: var(--uk-gold);
+    color: var(--uk-on-gold) !important;
+    font-weight: 700;
+}
+
+.uk-bottom-link.active i,
+.uk-bottom-link.active .material-symbols-outlined {
+    color: var(--uk-on-gold) !important;
+    font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.uk-bottom-link.text-danger {
+    color: #FFB4AB !important;
 }
 
 @media (max-width: 991.98px) {
@@ -789,7 +862,7 @@ table.dataTable.no-footer { border-bottom: 1px solid var(--uk-line) !important; 
         display: block !important;
     }
     body {
-        padding-bottom: 76px !important;
+        padding-bottom: 84px !important;
     }
 }
 
