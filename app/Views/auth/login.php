@@ -11,28 +11,28 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Wix+Madefor+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>?v=<?= @filemtime(FCPATH . 'assets/css/ukk.css') ?: '20261227' ?>">
 
     <style>
         body {
             min-height: 100vh;
             margin: 0;
-            background: var(--uk-canvas);
-            color: var(--uk-ink);
+            background: var(--uk-canvas, #E4ECEA);
+            color: var(--uk-ink, #1B2422);
         }
 
         .login-grid {
             min-height: 100vh;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            background: var(--uk-canvas);
+            background: var(--uk-canvas, #E4ECEA);
         }
 
         /* Left Full-Height Branding Panel (Exact Stitch login.html) */
         .login-brand {
             position: relative;
-            background: var(--uk-brand-container);
-            color: var(--uk-brand-on-container);
+            background: var(--uk-brand-container, #3D524D);
+            color: var(--uk-brand-on-container, #E8F1EE);
             border-radius: 0 24px 24px 0;
             padding: 2.8rem 3rem;
             display: flex;
@@ -48,7 +48,7 @@
             right: -96px;
             width: 384px;
             height: 384px;
-            color: var(--uk-brand);
+            color: var(--uk-brand, #263B36);
             opacity: .42;
             pointer-events: none;
         }
@@ -58,8 +58,8 @@
             height: 56px;
             flex: 0 0 56px;
             border-radius: 16px;
-            background: var(--uk-gold);
-            color: var(--uk-on-gold);
+            background: var(--uk-gold, #D4A434);
+            color: var(--uk-on-gold, #261900);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -78,7 +78,7 @@
             font-weight: 600;
             letter-spacing: .06em;
             text-transform: uppercase;
-            color: var(--uk-brand-on-container);
+            color: var(--uk-brand-on-container, #E8F1EE);
             margin: 0;
         }
 
@@ -104,7 +104,7 @@
         .login-hero-desc {
             font-size: .98rem;
             line-height: 1.6;
-            color: var(--uk-brand-on-container);
+            color: var(--uk-brand-on-container, #E8F1EE);
             margin: 0;
             max-width: 48ch;
         }
@@ -132,8 +132,8 @@
             height: 40px;
             flex: 0 0 40px;
             border-radius: 12px;
-            background: var(--uk-gold);
-            color: var(--uk-on-gold);
+            background: var(--uk-gold, #D4A434);
+            color: var(--uk-on-gold, #261900);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -149,7 +149,7 @@
 
         .login-feature-card p {
             font-size: .8rem;
-            color: var(--uk-brand-on-container);
+            color: var(--uk-brand-on-container, #E8F1EE);
             margin: 0;
             line-height: 1.45;
         }
@@ -162,9 +162,9 @@
             justify-content: space-between;
             gap: 1rem;
             padding-top: 1rem;
-            border-top: 1px solid var(--uk-brand);
+            border-top: 1px solid var(--uk-brand, #263B36);
             font-size: .8rem;
-            color: var(--uk-brand-on-container);
+            color: var(--uk-brand-on-container, #E8F1EE);
         }
 
         /* Right Form Panel */
@@ -191,13 +191,13 @@
             font-family: 'Wix Madefor Display', sans-serif;
             font-size: 1.65rem;
             font-weight: 700;
-            color: var(--uk-ink);
+            color: var(--uk-ink, #1B2422);
             margin: 0 0 .25rem;
         }
 
         .login-card .login-sub {
             font-size: .88rem;
-            color: var(--uk-muted);
+            color: var(--uk-muted, #495653);
             margin: 0;
         }
 
@@ -210,7 +210,7 @@
         .login-field-icon {
             position: absolute;
             left: 14px;
-            color: var(--uk-muted);
+            color: var(--uk-muted, #495653);
             pointer-events: none;
             font-size: 20px;
         }
@@ -219,9 +219,9 @@
             width: 100%;
             padding: .7rem 1rem .7rem 2.75rem;
             border-radius: 12px;
-            background: var(--uk-surface-low);
-            border: 1px solid var(--uk-line-strong);
-            color: var(--uk-ink);
+            background: var(--uk-surface-low, #F7FAF9);
+            border: 1px solid var(--uk-line-strong, #C2CCC9);
+            color: var(--uk-ink, #1B2422);
             font-size: .92rem;
             transition: border-color .15s ease, box-shadow .15s ease;
         }
@@ -232,7 +232,7 @@
 
         .login-input:focus {
             outline: none;
-            border-color: var(--uk-brand);
+            border-color: var(--uk-brand, #263B36);
             box-shadow: 0 0 0 3px rgba(38, 59, 54, 0.16);
             background: #FFFFFF;
         }
@@ -242,7 +242,7 @@
             right: 12px;
             border: none;
             background: transparent;
-            color: var(--uk-muted);
+            color: var(--uk-muted, #495653);
             padding: 4px;
             display: inline-flex;
             align-items: center;
@@ -252,7 +252,7 @@
         }
 
         .login-pw-toggle:hover {
-            color: var(--uk-brand);
+            color: var(--uk-brand, #263B36);
         }
 
         .login-submit {
@@ -264,7 +264,7 @@
             padding: .78rem 1.25rem;
             border: none;
             border-radius: 12px;
-            background: var(--uk-brand);
+            background: var(--uk-brand, #263B36);
             color: #FFFFFF;
             font-size: .95rem;
             font-weight: 600;
@@ -272,7 +272,7 @@
         }
 
         .login-submit:hover {
-            background: var(--uk-brand-container);
+            background: var(--uk-brand-container, #3D524D);
             color: #FFFFFF;
         }
 
@@ -282,17 +282,17 @@
 
         .login-qr-foot {
             padding-top: 1rem;
-            border-top: 1px solid var(--uk-line);
+            border-top: 1px solid var(--uk-line, #D4DFDC);
             display: flex;
             align-items: flex-start;
             gap: .65rem;
             font-size: .8rem;
-            color: var(--uk-muted);
+            color: var(--uk-muted, #495653);
             line-height: 1.5;
         }
 
         .login-qr-foot .material-symbols-outlined {
-            color: var(--uk-teal);
+            color: var(--uk-teal, #006A64);
             font-size: 20px;
             flex-shrink: 0;
             margin-top: 2px;
@@ -389,7 +389,7 @@
                 </header>
 
                 <?php if (session()->getFlashdata('error')) : ?>
-                    <div class="alert alert-danger d-flex align-items-start gap-2 mb-0 border-0" role="alert" style="background: var(--uk-danger-soft); color: var(--uk-danger-ink); border-radius: 12px;">
+                    <div class="alert alert-danger d-flex align-items-start gap-2 mb-0 border-0" role="alert" style="background: var(--uk-danger-soft, #FFDAD6); color: var(--uk-danger-ink, #93000A); border-radius: 12px;">
                         <span class="material-symbols-outlined" aria-hidden="true">error</span>
                         <div class="small"><?= session()->getFlashdata('error') ?></div>
                     </div>
