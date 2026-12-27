@@ -146,7 +146,7 @@ $totalPos    = count($pos);
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <div class="alert alert-success border-0 small mb-3" style="background:#ecfdf5;">
+                <div class="alert alert-success border-0 small mb-3" style="background: var(--uk-surface-container);">
                     <div class="fw-bold mb-1"><i class="bi bi-info-circle me-1"></i> Ketentuan format:</div>
                     <ul class="mb-0 ps-3">
                         <li>Baris pertama adalah header (otomatis dilewati).</li>
@@ -313,7 +313,7 @@ $totalPos    = count($pos);
                 html: `POS &amp; kriteria dari <strong>${eventName}</strong> akan disalin ke event aktif.`,
                 icon: 'question',
                 showCancelButton: true,
-                confirmButtonColor: '#059669',
+                confirmButtonColor: '#263B36',
                 cancelButtonColor: '#64748b',
                 confirmButtonText: 'Ya, Clone',
                 cancelButtonText: 'Batal'

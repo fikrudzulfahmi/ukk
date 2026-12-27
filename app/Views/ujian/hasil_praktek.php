@@ -82,31 +82,42 @@
         /* Belum Dinilai */
     </style>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Wix+Madefor+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>">
 
     <style>
         body {
             background:
-                radial-gradient(760px 420px at 10% -10%, rgba(99, 102, 241, .14), transparent 62%),
-                radial-gradient(700px 420px at 100% 108%, rgba(168, 85, 247, .14), transparent 60%),
-                #f6f7fb;
+                radial-gradient(760px 420px at 10% -10%, rgba(0, 106, 100, .14), transparent 62%),
+                radial-gradient(700px 420px at 100% 108%, rgba(212, 164, 52, .16), transparent 60%),
+                var(--uk-canvas);
         }
 
         .finish-card {
             border-radius: 24px;
             border: 1px solid var(--uk-line);
-            box-shadow: 0 28px 70px -46px rgba(16, 24, 40, .55);
+            box-shadow: var(--uk-shadow-lg);
+            background: var(--uk-surface);
         }
 
-        .icon-success { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #047857; }
-        .icon-danger { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #b91c1c; }
+        .icon-success { background: var(--uk-success-soft); color: var(--uk-success-ink); }
+        .icon-danger { background: var(--uk-danger-soft); color: var(--uk-danger-ink); }
+
+        .skor-25 { background: var(--uk-danger-soft); color: var(--uk-danger-ink); }
+        .skor-70 { background: var(--uk-warning-soft); color: var(--uk-warning-ink); }
+        .skor-85 { background: var(--uk-success-soft); color: var(--uk-success-ink); }
+        .skor-100 { background: var(--uk-brand); color: #FFFFFF; }
+        .skor-null { background: var(--uk-surface-container); color: var(--uk-faint); }
 
         .status-badge {
             display: inline-block;
             min-width: 38px;
+            font-family: 'Red Hat Mono', monospace;
+            font-variant-numeric: tabular-nums;
             font-size: .72rem;
-            font-weight: 700;
+            font-weight: 600;
             border-radius: 8px;
             padding: 4px 7px;
             text-align: center;

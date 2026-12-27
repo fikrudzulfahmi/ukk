@@ -40,28 +40,31 @@
         }
     </style>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Wix+Madefor+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>">
 
     <style>
         body {
             background:
-                radial-gradient(760px 420px at 12% -10%, rgba(99, 102, 241, .16), transparent 62%),
-                radial-gradient(680px 420px at 100% 108%, rgba(168, 85, 247, .16), transparent 60%),
-                #f6f7fb;
+                radial-gradient(760px 420px at 12% -10%, rgba(0, 106, 100, .14), transparent 62%),
+                radial-gradient(680px 420px at 100% 108%, rgba(212, 164, 52, .16), transparent 60%),
+                var(--uk-canvas);
         }
 
         .finish-card {
             border-radius: 24px;
             border: 1px solid var(--uk-line);
-            box-shadow: 0 28px 70px -46px rgba(16, 24, 40, .55);
+            box-shadow: var(--uk-shadow-lg);
+            background: var(--uk-surface);
         }
 
         .icon-box {
             width: 74px;
             height: 74px;
-            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-            color: #047857;
+            background: var(--uk-success-soft);
+            color: var(--uk-success-ink);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -71,10 +74,21 @@
         }
 
         .score-box {
-            background: linear-gradient(135deg, #f5f3ff 0%, #eef2ff 100%);
-            border: 1px solid #e2e0ff;
+            background: linear-gradient(135deg, #263B36 0%, #3D524D 100%);
+            border: 1px solid rgba(212, 164, 52, .4);
             border-radius: 18px;
+            color: #FFFFFF;
         }
+        .score-box .text-primary,
+        .score-box .display-3,
+        .score-box .display-4,
+        .score-box h1,
+        .score-box h2 {
+            color: var(--uk-gold) !important;
+            font-family: 'Wix Madefor Display', sans-serif;
+            font-variant-numeric: tabular-nums;
+        }
+        .score-box span { color: rgba(232, 241, 238, .85) !important; }
     </style>
 </head>
 

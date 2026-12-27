@@ -7,7 +7,9 @@
     <title>Buka Ujian Siswa - UKK</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Wix+Madefor+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>">
     <style>
         body {
@@ -15,27 +17,43 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #f6f7fb;
+            background:
+                radial-gradient(760px 420px at 12% -10%, rgba(0, 106, 100, .14), transparent 62%),
+                radial-gradient(680px 420px at 100% 108%, rgba(212, 164, 52, .16), transparent 60%),
+                var(--uk-canvas);
             padding: 1.25rem;
         }
 
         .scan-card {
             max-width: 460px;
             width: 100%;
-            border-radius: 22px;
+            border-radius: 24px;
             border: 1px solid var(--uk-line);
-            box-shadow: 0 28px 70px -46px rgba(16, 24, 40, .55);
+            box-shadow: var(--uk-shadow-lg);
+            overflow: hidden;
+            background: var(--uk-surface);
+        }
+
+        .scan-card__head {
+            background: var(--uk-brand);
+            color: #FFFFFF;
+            padding: 1rem 1.35rem;
+            border-bottom: 2px solid var(--uk-gold);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .5rem;
         }
     </style>
 </head>
 
 <body>
-    <div class="card scan-card p-4">
-        <div class="card-body">
-            <div class="d-flex align-items-center gap-2 mb-3">
-                <span class="badge bg-dark">MODE PENGAWAS</span>
-                <small class="text-muted">Anda sedang login sebagai <?= esc(session()->get('role')) ?></small>
-            </div>
+    <div class="card scan-card border-0">
+        <div class="scan-card__head">
+            <span class="badge rounded-pill" style="background: var(--uk-gold); color: var(--uk-on-gold);">MODE PENGAWAS</span>
+            <small style="color: rgba(232,241,238,.8);">Login: <?= esc(session()->get('role')) ?></small>
+        </div>
+        <div class="card-body p-4">
 
             <h5 class="fw-bold mb-1"><?= esc($siswa['nama_siswa']) ?></h5>
             <p class="text-muted small mb-3">
@@ -72,8 +90,8 @@
 
                 <form method="post" action="<?= base_url('pengawasan/buka/' . (int) $sesi['id_sesi']) ?>" class="mb-3">
                     <?= csrf_field() ?>
-                    <button type="submit" class="btn btn-success w-100 py-2 fw-semibold">
-                        <i class="bi bi-unlock-fill me-1"></i> Buka &amp; Lanjutkan Ujian
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                        <i class="bi bi-unlock-fill me-1" style="color: var(--uk-gold);"></i> Buka &amp; Lanjutkan Ujian
                     </button>
                 </form>
             <?php endif; ?>

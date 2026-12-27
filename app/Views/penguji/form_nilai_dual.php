@@ -6,34 +6,32 @@
 
     .dual-head {
         display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .85rem;
-        border-radius: 18px; padding: 1.15rem 1.4rem; color: #fff;
-        background:
-            radial-gradient(120% 140% at 100% 0%, rgba(16, 185, 129, .4), transparent 55%),
-            linear-gradient(135deg, #064e3b 0%, #065f46 55%, #059669 100%);
-        box-shadow: 0 16px 36px -20px rgba(5, 150, 105, 0.7);
+        border-radius: 20px; padding: 1.2rem 1.45rem; color: #fff;
+        background: linear-gradient(135deg, #263B36 0%, #3D524D 100%);
+        box-shadow: 0 16px 34px -18px rgba(38, 59, 54, 0.55);
         margin-bottom: 1.25rem;
     }
 
     .dual-head__title {
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-family: 'Wix Madefor Display', sans-serif;
         font-size: 1.15rem;
-        font-weight: 800;
+        font-weight: 700;
         letter-spacing: -.02em;
         margin: 0;
     }
 
     .dual-head__badge {
-        background: rgba(255, 255, 255, .15);
-        border: 1px solid rgba(255, 255, 255, .25);
-        color: #fff;
-        font-weight: 600;
+        background: rgba(212, 164, 52, .22);
+        border: 1px solid rgba(212, 164, 52, .4);
+        color: #D4A434;
+        font-weight: 700;
         padding: .4rem .9rem;
-        border-radius: 999px;
+        border-radius: 9999px;
         font-size: .8rem;
     }
 
     .assessment-card {
-        border-radius: 18px !important;
+        border-radius: 20px !important;
         border: 1px solid var(--uk-line) !important;
         box-shadow: var(--uk-shadow-sm) !important;
         overflow: hidden;
@@ -41,15 +39,15 @@
     }
 
     .dual-table thead th {
-        background: #064e3b !important;
+        background: var(--uk-brand) !important;
         color: #fff;
         position: sticky;
         top: 0;
         z-index: 100;
         border: none;
-        font-size: .82rem;
+        font-size: .78rem;
         text-transform: uppercase;
-        letter-spacing: .04em;
+        letter-spacing: .05em;
         padding-top: .9rem;
         padding-bottom: .9rem;
     }
@@ -57,7 +55,7 @@
     /* Segmented Control 4 Opsi */
     .rubrik-group {
         display: flex;
-        background: #f1f5f9;
+        background: var(--uk-surface-container);
         padding: 3px;
         border-radius: 10px;
         width: 100%;
@@ -73,40 +71,40 @@
         border: none;
         border-radius: 7px;
         font-weight: 700;
-        color: #64748b;
+        color: var(--uk-muted);
         background: transparent;
         transition: all .15s ease;
         line-height: 1.15;
     }
 
     .rubrik-group .btn-check + .btn:hover {
-        background: #e2e8f0;
-        color: #0f172a;
+        background: var(--uk-surface-highest);
+        color: var(--uk-ink);
     }
 
-    /* Warna khusus sesuai level */
+    /* Warna khusus sesuai level (Sage & Ochre) */
     .btn-check:checked + .btn-bk {
-        background: #ef4444 !important;
+        background: var(--uk-danger) !important;
         color: white !important;
-        box-shadow: 0 4px 10px -2px rgba(239, 68, 68, 0.4);
+        box-shadow: 0 4px 10px -2px rgba(186, 26, 26, 0.35);
     }
 
     .btn-check:checked + .btn-ck {
-        background: #f59e0b !important;
-        color: white !important;
-        box-shadow: 0 4px 10px -2px rgba(245, 158, 11, 0.4);
+        background: var(--uk-gold) !important;
+        color: var(--uk-on-gold) !important;
+        box-shadow: 0 4px 10px -2px rgba(212, 164, 52, 0.45);
     }
 
     .btn-check:checked + .btn-k {
-        background: #059669 !important;
+        background: var(--uk-teal) !important;
         color: white !important;
-        box-shadow: 0 4px 10px -2px rgba(5, 150, 105, 0.4);
+        box-shadow: 0 4px 10px -2px rgba(0, 106, 100, 0.4);
     }
 
     .btn-check:checked + .btn-sk {
-        background: #0284c7 !important;
+        background: var(--uk-brand) !important;
         color: white !important;
-        box-shadow: 0 4px 10px -2px rgba(2, 132, 199, 0.4);
+        box-shadow: 0 4px 10px -2px rgba(38, 59, 54, 0.4);
     }
 
     #save-status {
@@ -160,12 +158,12 @@
     }
 
     .mob-tab.is-active {
-        border-color: #059669;
-        background: #ecfdf5;
-        box-shadow: 0 6px 16px -12px rgba(5, 150, 105, .9);
+        border-color: var(--uk-brand);
+        background: var(--uk-brand-on-container);
+        box-shadow: 0 6px 16px -12px rgba(38, 59, 54, .6);
     }
 
-    .mob-tab.is-active .mob-tab__tag { color: #047857; }
+    .mob-tab.is-active .mob-tab__tag { color: var(--uk-brand); }
 
     .mob-panel-head {
         display: flex;
@@ -204,7 +202,7 @@
     .mob-progress__bar {
         height: 100%;
         width: 0%;
-        background: #059669;
+        background: var(--uk-gold);
         transition: width .3s ease;
     }
 

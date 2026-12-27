@@ -18,7 +18,7 @@
     }
 
     .page-item.active .page-link {
-        background: linear-gradient(135deg, #4338ca, #6366f1);
+        background: linear-gradient(135deg, #263B36, #3D524D);
         border-color: transparent;
         box-shadow: 0 4px 12px rgba(99, 102, 241, .35);
     }
@@ -41,13 +41,13 @@
             <small class="text-muted"><i class="bi bi-calendar-event me-1"></i> <?= esc(session()->get('nama_event') ?? 'Event Aktif') ?></small>
         </div>
         <div class="d-flex gap-2">
-            <button class="btn btn-sm fw-bold px-3 rounded-3" data-bs-toggle="modal" data-bs-target="#modalInduk" style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
+            <button class="btn btn-sm fw-bold px-3 rounded-3" data-bs-toggle="modal" data-bs-target="#modalInduk" style="background: var(--uk-brand-on-container); color: var(--uk-brand); border: 1px solid var(--uk-brand-soft-border);">
                 <i class="bi bi-cloud-arrow-down me-1"></i> Import dari Data Induk
             </button>
-            <button class="btn btn-sm fw-bold px-3 rounded-3" data-bs-toggle="modal" data-bs-target="#modalImport" style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
+            <button class="btn btn-sm fw-bold px-3 rounded-3" data-bs-toggle="modal" data-bs-target="#modalImport" style="background: var(--uk-surface-container); color: var(--uk-teal); border: 1px solid var(--uk-line-strong);">
                 <i class="bi bi-file-earmark-excel-fill me-1"></i> Import Excel
             </button>
-            <button class="btn btn-primary btn-sm fw-bold px-3 rounded-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalTambah" style="background: linear-gradient(135deg, #4338ca, #6366f1); border: none;">
+            <button class="btn btn-primary btn-sm fw-bold px-3 rounded-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">
                 <i class="bi bi-plus-lg me-1"></i> Tambah Siswa
             </button>
         </div>
@@ -216,7 +216,7 @@
 <div class="modal fade" id="modalInduk" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow">
-            <div class="modal-header" style="background: #ecfdf5; border-bottom: 1px solid #a7f3d0;">
+            <div class="modal-header" style="background: var(--uk-surface-container); border-bottom: 1px solid var(--uk-line);">
                 <h5 class="modal-title fw-bold text-dark">
                     <i class="bi bi-cloud-arrow-down me-2 text-success"></i>Import dari Aplikasi Data Induk
                 </h5>
@@ -254,7 +254,7 @@
                         </select>
                     </div>
                     <div class="col-md-2 text-md-end">
-                        <button type="button" id="btnIndukAmbil" class="btn btn-sm fw-bold text-white w-100" style="background: #059669;">
+                        <button type="button" id="btnIndukAmbil" class="btn btn-primary btn-sm fw-bold w-100">
                             <i class="bi bi-download me-1"></i>Ambil Data
                         </button>
                     </div>

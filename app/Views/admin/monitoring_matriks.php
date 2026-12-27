@@ -91,7 +91,7 @@
         <div class="row">
             <?php foreach ($rekap_siswa as $siswa): ?>
                 <div class="col-12 mb-4">
-                    <div class="card shadow-sm border-0" style="border-radius: 16px; border-left: 6px solid <?= $siswa['butuh_remedi'] ? '#ef4444' : '#059669' ?> !important; overflow: hidden;">
+                    <div class="card shadow-sm border-0" style="border-radius: 20px; border-left: 6px solid <?= $siswa['butuh_remedi'] ? 'var(--uk-danger)' : 'var(--uk-success)' ?> !important; overflow: hidden;">
 
                         <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
                             <div>

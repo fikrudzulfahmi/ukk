@@ -177,7 +177,7 @@
     <div class="modal-dialog border-0">
         <form action="<?= base_url('soalteori/clone') ?>" method="POST" class="modal-content border-0 shadow" id="formCloneSoal">
             <?= csrf_field() ?>
-            <div class="modal-header border-0" style="background:#ecfdf5;">
+            <div class="modal-header border-0" style="background: var(--uk-surface-container);">
                 <h6 class="modal-title fw-bold text-success">
                     <i class="bi bi-files me-2"></i>Clone Soal dari Tahun Sebelumnya
                 </h6>
@@ -239,7 +239,7 @@
                 html: `Seluruh soal dari <strong>${eventName}</strong> akan disalin ke event aktif.`,
                 icon: 'question',
                 showCancelButton: true,
-                confirmButtonColor: '#059669',
+                confirmButtonColor: '#263B36',
                 cancelButtonColor: '#64748b',
                 confirmButtonText: 'Ya, Clone',
                 cancelButtonText: 'Batal'

@@ -12,7 +12,7 @@
         </small>
     </div>
     <button class="btn btn-sm fw-bold px-3 rounded-3" data-bs-toggle="modal" data-bs-target="#modalClonePos"
-        style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0;">
+        style="background: var(--uk-surface-container); color: var(--uk-brand); border:1px solid var(--uk-line-strong);">
         <i class="bi bi-files me-1"></i> Clone dari Event Lain
     </button>
 </div>
@@ -101,7 +101,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <form action="<?= base_url('pos/clone') ?>" method="POST" class="modal-content border-0 shadow" id="formClonePos">
             <?= csrf_field() ?>
-            <div class="modal-header border-0" style="background:#ecfdf5;">
+            <div class="modal-header border-0" style="background: var(--uk-surface-container);">
                 <h6 class="modal-title fw-bold text-success">
                     <i class="bi bi-files me-2"></i>Clone POS dari Event Lain
                 </h6>

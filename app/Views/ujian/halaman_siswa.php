@@ -8,7 +8,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Wix+Madefor+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>">
@@ -16,25 +16,25 @@
 
     <style>
         body {
-            background-color: var(--uk-canvas, #f8fafc);
+            background-color: var(--uk-canvas);
             padding-bottom: 95px;
         }
 
         .exam-head {
             position: relative;
             overflow: hidden;
-            border-radius: 18px;
-            padding: 1.15rem 1.35rem;
+            border-radius: 20px;
+            padding: 1.2rem 1.4rem;
             color: #fff;
             background:
-                radial-gradient(120% 140% at 100% 0%, rgba(16, 185, 129, .4), transparent 55%),
-                linear-gradient(135deg, #064e3b 0%, #065f46 55%, #059669 100%);
-            box-shadow: 0 16px 36px -20px rgba(5, 150, 105, 0.7);
+                radial-gradient(120% 140% at 100% 0%, rgba(212, 164, 52, .22), transparent 52%),
+                linear-gradient(135deg, #263B36 0%, #3D524D 100%);
+            box-shadow: 0 16px 36px -20px rgba(38, 59, 54, 0.55);
         }
 
         .exam-head__name {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.1rem;
+            font-family: 'Wix Madefor Display', sans-serif;
+            font-size: 1.12rem;
             font-weight: 700;
             letter-spacing: -.02em;
             margin: 0 0 .15rem;
@@ -42,7 +42,7 @@
 
         .exam-head__meta {
             font-size: .8rem;
-            color: rgba(255, 255, 255, .82);
+            color: rgba(232, 241, 238, .84);
             display: flex;
             align-items: center;
             gap: .45rem;
@@ -53,25 +53,25 @@
             font-weight: 700;
             letter-spacing: .08em;
             text-transform: uppercase;
-            padding: .35rem .75rem;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, .18);
-            border: 1px solid rgba(255, 255, 255, .25);
-            color: #fff;
+            padding: .35rem .78rem;
+            border-radius: 9999px;
+            background: rgba(212, 164, 52, .2);
+            border: 1px solid rgba(212, 164, 52, .42);
+            color: var(--uk-gold);
         }
 
         .timer-box {
             display: inline-flex;
             align-items: center;
             gap: .5rem;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Red Hat Mono', monospace;
             font-variant-numeric: tabular-nums;
             font-size: 1.15rem;
-            font-weight: 700;
-            padding: .4rem .85rem;
+            font-weight: 600;
+            padding: .42rem .9rem;
             border-radius: 12px;
-            background: rgba(255, 255, 255, .16);
-            border: 1px solid rgba(255, 255, 255, .28);
+            background: rgba(255, 255, 255, .14);
+            border: 1px solid rgba(255, 255, 255, .24);
         }
 
         .timer-box.warn {
@@ -123,16 +123,16 @@
 
         .option-btn:hover {
             border-color: var(--uk-brand);
-            background: #f0fdf4;
+            background: var(--uk-surface-container);
             color: var(--uk-ink);
         }
 
         .btn-check:checked + .option-btn {
             border-color: var(--uk-brand) !important;
-            background: #ecfdf5 !important;
+            background: var(--uk-brand-on-container) !important;
             color: var(--uk-brand) !important;
             font-weight: 600;
-            box-shadow: 0 0 0 3px rgba(5, 150, 105, .15);
+            box-shadow: 0 0 0 3px rgba(38, 59, 54, .14);
         }
 
         .floating-nav {
@@ -184,34 +184,34 @@
         .nav-box:hover {
             border-color: var(--uk-brand);
             color: var(--uk-brand);
-            background: #f0fdf4;
+            background: var(--uk-surface-container);
         }
 
         .nav-box.answered {
-            background: var(--uk-gradient);
+            background: var(--uk-brand);
             border-color: transparent;
             color: #ffffff;
-            box-shadow: 0 4px 10px -2px rgba(5, 150, 105, 0.4);
+            box-shadow: 0 4px 10px -2px rgba(38, 59, 54, 0.35);
         }
 
         .btn-finish {
-            background: linear-gradient(135deg, #ef4444, #dc2626);
+            background: var(--uk-danger);
             border: none;
             border-radius: 14px;
             font-weight: 700;
             letter-spacing: .02em;
-            box-shadow: 0 14px 28px -14px rgba(239, 68, 68, .9);
+            box-shadow: 0 12px 24px -12px rgba(186, 26, 26, .65);
         }
 
         .btn-finish:hover {
-            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            background: var(--uk-danger-ink);
             color: #fff;
         }
 
         .fs-overlay.gate-mulai {
             background:
-                radial-gradient(120% 120% at 50% 0%, rgba(16, 185, 129, .35), transparent 60%),
-                linear-gradient(160deg, #064e3b 0%, #065f46 60%, #047857 100%);
+                radial-gradient(120% 120% at 50% 0%, rgba(212, 164, 52, .22), transparent 56%),
+                linear-gradient(160deg, #263B36 0%, #3D524D 100%);
             z-index: 1085;
         }
 
@@ -456,7 +456,7 @@
                     icon: 'error',
                     title: 'Perhatian',
                     text: pesan,
-                    confirmButtonColor: '#059669'
+                    confirmButtonColor: '#263B36'
                 });
             }
 
@@ -826,7 +826,7 @@
                         title: 'Belum Selesai',
                         text: 'Anda baru menjawab ' + terjawab + ' dari ' + totalSoal + ' soal. Lengkapi dulu semua jawaban.',
                         confirmButtonText: 'Kembali Mengerjakan',
-                        confirmButtonColor: '#059669'
+                        confirmButtonColor: '#263B36'
                     });
                     return;
                 }

@@ -30,8 +30,8 @@ $bulan = [
 
 <style>
     .accordion-button:not(.collapsed) {
-        background-color: #ecfdf5;
-        color: var(--uk-brand, #059669);
+        background-color: var(--uk-surface-container);
+        color: var(--uk-brand);
         box-shadow: none;
     }
 
