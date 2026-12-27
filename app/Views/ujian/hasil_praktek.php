@@ -85,7 +85,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Wix+Madefor+Display:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>?v=<?= @filemtime(FCPATH . 'assets/css/ukk.css') ?: '20261227' ?>">
 
     <style>
         body {

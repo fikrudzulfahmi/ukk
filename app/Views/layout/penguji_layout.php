@@ -12,15 +12,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>?v=<?= @filemtime(FCPATH . 'assets/css/ukk.css') ?: '20261227' ?>">
 
     <style>
         .pg-bar {
             position: sticky;
             top: 0;
             z-index: 1030;
-            background: var(--uk-brand-container);
-            color: var(--uk-brand-on-container);
+            background: var(--uk-brand-container, #3D524D);
+            color: var(--uk-brand-on-container, #E8F1EE);
             border-radius: 0 0 24px 24px;
             box-shadow: 0 8px 22px -12px rgba(27, 36, 34, 0.35);
         }
@@ -42,8 +42,8 @@
             border-radius: 50%;
             display: grid;
             place-items: center;
-            background: var(--uk-gold);
-            color: var(--uk-on-gold);
+            background: var(--uk-gold, #D4A434);
+            color: var(--uk-on-gold, #261900);
             font-family: 'Wix Madefor Display', sans-serif;
             font-size: .95rem;
             font-weight: 700;
@@ -60,7 +60,7 @@
 
         .pg-sub {
             font-size: .74rem;
-            color: var(--uk-brand-on-container);
+            color: var(--uk-brand-on-container, #E8F1EE);
             font-weight: 400;
             display: block;
         }
@@ -71,8 +71,8 @@
             gap: .3rem;
             padding: .3rem .72rem;
             border-radius: 9999px;
-            background: var(--uk-brand);
-            color: var(--uk-brand-on-container);
+            background: var(--uk-brand, #263B36);
+            color: var(--uk-brand-on-container, #E8F1EE);
             font-size: .72rem;
             font-weight: 600;
             white-space: nowrap;
@@ -80,7 +80,7 @@
 
         .pg-chip-year .material-symbols-outlined {
             font-size: 15px;
-            color: var(--uk-gold);
+            color: var(--uk-gold, #D4A434);
         }
 
         .pg-nav {
@@ -88,7 +88,7 @@
             align-items: center;
             gap: .25rem;
             padding: .25rem;
-            background: var(--uk-brand);
+            background: var(--uk-brand, #263B36);
             border-radius: 9999px;
         }
 
@@ -100,7 +100,7 @@
             border-radius: 9999px;
             font-size: .82rem;
             font-weight: 600;
-            color: var(--uk-brand-on-container);
+            color: var(--uk-brand-on-container, #E8F1EE);
             text-decoration: none;
             transition: .16s ease;
         }
@@ -112,8 +112,8 @@
         .pg-nav a:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.08); }
 
         .pg-nav a.active {
-            background: var(--uk-gold);
-            color: var(--uk-on-gold);
+            background: var(--uk-gold, #D4A434);
+            color: var(--uk-on-gold, #261900);
             font-weight: 700;
         }
 
@@ -132,7 +132,7 @@
         }
 
         .pg-out:hover {
-            background: var(--uk-danger);
+            background: var(--uk-danger, #BA1A1A);
             color: #FFFFFF;
         }
 

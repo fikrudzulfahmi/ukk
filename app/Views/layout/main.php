@@ -13,7 +13,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
-    <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>?v=<?= @filemtime(FCPATH . 'assets/css/ukk.css') ?: '20261227' ?>">
 
     <!-- jQuery & DataTables loaded cleanly once in <head> for early use by child views -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -37,8 +37,8 @@
             z-index: 1030;
             display: flex;
             flex-direction: column;
-            background: var(--uk-brand-container);
-            color: var(--uk-brand-on-container);
+            background: var(--uk-brand-container, #3D524D);
+            color: var(--uk-brand-on-container, #E8F1EE);
             border-radius: 0 24px 24px 0;
             transition: width var(--transition-speed) cubic-bezier(.4, 0, .2, 1), left var(--transition-speed) ease;
         }
@@ -78,7 +78,7 @@
             text-align: center;
             gap: .55rem;
             padding: 1.55rem 1rem 1.2rem;
-            background: var(--uk-brand);
+            background: var(--uk-brand, #263B36);
             border-radius: 0 24px 0 0;
             overflow: hidden;
         }
@@ -91,14 +91,14 @@
             display: grid;
             place-items: center;
             background: rgba(255, 255, 255, 0.08);
-            border: 2px solid var(--uk-gold);
-            color: var(--uk-gold);
+            border: 2px solid var(--uk-gold, #D4A434);
+            color: var(--uk-gold, #D4A434);
             flex-shrink: 0;
         }
 
         .brand-mark .material-symbols-outlined {
             font-size: 30px;
-            color: var(--uk-gold);
+            color: var(--uk-gold, #D4A434);
             font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
         }
 
@@ -127,8 +127,8 @@
             height: 28px;
             border-radius: 50%;
             border: none;
-            background: var(--uk-brand-container);
-            color: var(--uk-brand-on-container);
+            background: var(--uk-brand-container, #3D524D);
+            color: var(--uk-brand-on-container, #E8F1EE);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -137,8 +137,8 @@
         }
 
         .btn-sidebar-toggle:hover {
-            background: var(--uk-gold);
-            color: var(--uk-on-gold);
+            background: var(--uk-gold, #D4A434);
+            color: var(--uk-on-gold, #261900);
         }
 
         .btn-sidebar-toggle .material-symbols-outlined {
@@ -151,7 +151,7 @@
         .event-card {
             border-radius: 14px;
             padding: .78rem .9rem;
-            background: var(--uk-brand);
+            background: var(--uk-brand, #263B36);
         }
 
         .event-card .ec-label {
@@ -200,7 +200,7 @@
             padding: .52rem 1rem;
             margin: .1rem 1rem .1rem 0;
             border-radius: 10px;
-            color: var(--uk-brand-on-container);
+            color: var(--uk-brand-on-container, #E8F1EE);
             font-size: .88rem;
             font-weight: 400;
             white-space: nowrap;
@@ -210,19 +210,19 @@
 
         .sidebar .nav-link .material-symbols-outlined {
             font-size: 20px;
-            color: var(--uk-gold);
+            color: var(--uk-gold, #D4A434);
             flex-shrink: 0;
             transition: color .16s ease;
         }
 
         .sidebar .nav-link:hover {
-            background: var(--uk-brand);
+            background: var(--uk-brand, #263B36);
             color: #FFFFFF;
         }
 
         .sidebar .nav-link.active {
-            background: var(--uk-canvas);
-            color: var(--uk-brand) !important;
+            background: var(--uk-canvas, #E4ECEA);
+            color: var(--uk-brand, #263B36) !important;
             font-weight: 600;
             border-radius: 9999px 0 0 9999px;
             margin-right: 0;
@@ -230,7 +230,7 @@
         }
 
         .sidebar .nav-link.active .material-symbols-outlined {
-            color: var(--uk-brand) !important;
+            color: var(--uk-brand, #263B36) !important;
             font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
         }
 
@@ -247,13 +247,13 @@
         .sidebar .nav-link.active::before {
             top: -24px;
             border-bottom-right-radius: 24px;
-            box-shadow: 8px 8px 0 8px var(--uk-canvas);
+            box-shadow: 8px 8px 0 8px var(--uk-canvas, #E4ECEA);
         }
 
         .sidebar .nav-link.active::after {
             bottom: -24px;
             border-top-right-radius: 24px;
-            box-shadow: 8px -8px 0 8px var(--uk-canvas);
+            box-shadow: 8px -8px 0 8px var(--uk-canvas, #E4ECEA);
         }
 
         .section-label {
@@ -270,7 +270,7 @@
         .sidebar-footer {
             border-top: 1px solid rgba(38, 59, 54, 0.8);
             padding: .85rem 1rem 1.15rem;
-            background: var(--uk-brand-container);
+            background: var(--uk-brand-container, #3D524D);
             border-radius: 0 0 24px 0;
             display: flex;
             flex-direction: column;
@@ -291,8 +291,8 @@
             padding: .62rem .95rem;
             border-radius: 10px;
             border: none;
-            background: var(--uk-brand);
-            color: var(--uk-brand-on-container);
+            background: var(--uk-brand, #263B36);
+            color: var(--uk-brand-on-container, #E8F1EE);
             font-size: .88rem;
             font-weight: 600;
             text-decoration: none;
@@ -304,7 +304,7 @@
         }
 
         .btn-sidebar-logout:hover {
-            background: var(--uk-danger);
+            background: var(--uk-danger, #BA1A1A);
             color: #FFFFFF;
         }
 
@@ -360,13 +360,13 @@
             font-weight: 700;
             line-height: 1.2;
             letter-spacing: -0.02em;
-            color: var(--uk-ink);
+            color: var(--uk-ink, #1B2422);
             margin: 0;
         }
 
         .page-topbar-sub {
             font-size: .82rem;
-            color: var(--uk-muted);
+            color: var(--uk-muted, #495653);
             margin: .2rem 0 0;
         }
 
@@ -377,7 +377,7 @@
             padding: .46rem .95rem;
             border-radius: 9999px;
             background: #FFFFFF;
-            color: var(--uk-brand);
+            color: var(--uk-brand, #263B36);
             font-size: .78rem;
             font-weight: 600;
             box-shadow: var(--uk-shadow-xs);
@@ -385,7 +385,7 @@
 
         .role-pill .material-symbols-outlined {
             font-size: 17px;
-            color: var(--uk-teal);
+            color: var(--uk-teal, #006A64);
         }
 
         .btn-mobile-menu {
@@ -394,7 +394,7 @@
             border-radius: 12px;
             border: none;
             background: #FFFFFF;
-            color: var(--uk-ink);
+            color: var(--uk-ink, #1B2422);
             box-shadow: var(--uk-shadow-xs);
             display: inline-flex;
             align-items: center;
