@@ -8,7 +8,7 @@
             <h3 class="fw-bold text-dark mb-1">Riwayat Penilaian</h3>
             <p class="text-muted mb-0">Daftar siswa yang pernah Anda uji beserta progres penilaiannya.</p>
         </div>
-        <a href="<?= base_url('penilaian/input') ?>" class="btn btn-success btn-sm rounded-pill">
+        <a href="<?= base_url('penilaian/input') ?>" class="btn btn-primary btn-sm rounded-pill">
             <i class="bi bi-pencil-square me-1"></i> Input Nilai
         </a>
     </div>
@@ -53,16 +53,16 @@
                                     </td>
                                     <td class="text-center">
                                         <?php if ($r['status'] === 'selesai'): ?>
-                                            <span class="badge rounded-pill text-bg-success">Selesai</span>
+                                            <span class="badge rounded-pill bg-soft-success">Selesai</span>
                                         <?php elseif ($r['status'] === 'proses'): ?>
-                                            <span class="badge rounded-pill text-bg-warning">Proses</span>
+                                            <span class="badge rounded-pill bg-soft-warning">Proses</span>
                                         <?php else: ?>
-                                            <span class="badge rounded-pill text-bg-light border text-muted">Belum</span>
+                                            <span class="badge rounded-pill bg-light border text-muted">Belum</span>
                                         <?php endif; ?>
                                     </td>
                                     <td class="text-end pe-4">
                                         <a href="<?= base_url('penilaian/input?date=' . $r['tanggal'] . '&id_pos=' . $r['id_pos']) ?>"
-                                            class="btn btn-sm btn-outline-success rounded-pill">
+                                            class="btn btn-sm btn-outline-primary rounded-pill">
                                             <i class="bi bi-pencil-square"></i> Nilai
                                         </a>
                                     </td>

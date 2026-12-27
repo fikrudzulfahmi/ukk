@@ -8,20 +8,25 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Wix+Madefor+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>">
+
+    <!-- jQuery & DataTables loaded cleanly once in <head> for early use by child views -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
 
     <style>
         :root {
-            --sidebar-width: 268px;
-            --sidebar-collapsed-width: 88px;
-            --sidebar-bg: #ffffff;
-            --transition-speed: .28s;
+            --sidebar-width: 264px;
+            --sidebar-collapsed-width: 84px;
+            --transition-speed: .26s;
         }
 
-        /* ---------------- SIDEBAR (CLEAN WHITE AESTHETIC - OPSI A) ---------------- */
+        /* ---------------- SIDEBAR (STITCH SAGE & OCHRE — DEEP SLATE-TEAL) ---------------- */
         .sidebar {
             position: fixed;
             top: 0;
@@ -31,10 +36,24 @@
             z-index: 1030;
             display: flex;
             flex-direction: column;
-            background: var(--sidebar-bg);
-            border-right: 1px solid var(--uk-line);
-            box-shadow: 2px 0 12px rgba(0, 0, 0, 0.02);
-            transition: width var(--transition-speed) cubic-bezier(.4, 0, .2, 1);
+            background: var(--uk-brand-container);
+            color: var(--uk-brand-on-container);
+            border-radius: 0 24px 24px 0;
+            box-shadow: 6px 0 24px -10px rgba(27, 36, 34, 0.18);
+            transition: width var(--transition-speed) cubic-bezier(.4, 0, .2, 1), left var(--transition-speed) ease;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(27, 36, 34, 0.48);
+            backdrop-filter: blur(2px);
+            z-index: 1025;
+        }
+
+        .sidebar-backdrop.show {
+            display: block;
         }
 
         .sidebar-scroll-area {
@@ -43,182 +62,205 @@
             overflow-x: hidden;
             padding-bottom: 1.5rem;
             scrollbar-width: thin;
-            scrollbar-color: var(--uk-line-strong) transparent;
+            scrollbar-color: rgba(232, 241, 238, 0.28) transparent;
         }
 
         .sidebar-scroll-area::-webkit-scrollbar { width: 4px; }
         .sidebar-scroll-area::-webkit-scrollbar-track { background: transparent; }
-        .sidebar-scroll-area::-webkit-scrollbar-thumb { background: var(--uk-line-strong); border-radius: 10px; }
+        .sidebar-scroll-area::-webkit-scrollbar-thumb { background: rgba(232, 241, 238, 0.28); border-radius: 10px; }
 
-        /* branding */
+        /* branding header band */
         .sidebar-brand {
             display: flex;
             align-items: center;
-            gap: .8rem;
-            padding: 1.35rem 1.25rem 1.1rem;
+            gap: .85rem;
+            padding: 1.35rem 1.25rem 1.2rem;
+            background: var(--uk-brand);
+            border-radius: 0 24px 0 0;
             white-space: nowrap;
             overflow: hidden;
-            border-bottom: 1px solid var(--uk-line);
         }
 
         .brand-mark {
             flex: 0 0 auto;
-            width: 42px;
-            height: 42px;
-            border-radius: 13px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
             display: grid;
             place-items: center;
-            background: var(--uk-gradient);
-            color: #fff;
-            font-size: 1.15rem;
-            box-shadow: 0 8px 18px -6px rgba(5, 150, 105, 0.6);
+            background: rgba(212, 164, 52, 0.16);
+            border: 2px solid var(--uk-gold);
+            color: var(--uk-gold);
+            font-size: 1.2rem;
         }
 
-        .brand-copy { line-height: 1.15; overflow: hidden; }
+        .brand-copy { line-height: 1.18; overflow: hidden; }
         .brand-copy .brand-title {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: .98rem;
-            font-weight: 800;
-            color: var(--uk-ink);
-            letter-spacing: -.02em;
+            font-family: 'Wix Madefor Display', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            letter-spacing: -.015em;
             display: block;
         }
         .brand-copy .brand-sub {
-            font-size: .69rem;
-            color: var(--uk-muted);
-            letter-spacing: .08em;
+            font-size: .68rem;
+            color: rgba(232, 241, 238, 0.72);
+            letter-spacing: .06em;
             text-transform: uppercase;
             font-weight: 600;
         }
 
         /* event card */
-        .event-card-wrapper { padding: 1.1rem 1rem .85rem; }
+        .event-card-wrapper { padding: 1rem 1rem .7rem; }
 
         .event-card {
             position: relative;
             overflow: hidden;
             border-radius: 14px;
             padding: .85rem .95rem;
-            background: #f8fafc;
-            border: 1px solid var(--uk-line);
-        }
-
-        .event-card::before {
-            content: '';
-            position: absolute;
-            inset: 0 auto 0 0;
-            width: 3px;
             background: var(--uk-brand);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .event-card .ec-label {
             display: flex;
             align-items: center;
-            gap: .35rem;
-            font-size: .64rem;
+            justify-content: space-between;
+            font-size: .63rem;
             font-weight: 700;
             letter-spacing: .1em;
             text-transform: uppercase;
-            color: var(--uk-brand);
+            color: rgba(232, 241, 238, 0.72);
             margin-bottom: .35rem;
         }
 
         .event-card .ec-label .uk-dot {
-            width: 6px;
-            height: 6px;
-            background: var(--uk-brand);
-            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+            width: 7px;
+            height: 7px;
+            background: #34d399;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
         }
 
         .event-card .ec-name {
-            font-size: .82rem;
-            font-weight: 600;
-            color: var(--uk-ink);
+            font-family: 'Wix Madefor Display', sans-serif;
+            font-size: .84rem;
+            font-weight: 700;
+            color: #FFFFFF;
             line-height: 1.35;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
-            margin: 0 0 .25rem;
+            margin: 0 0 .2rem;
         }
 
         .event-card .ec-year {
             font-size: .72rem;
-            font-weight: 600;
-            color: var(--uk-muted);
+            font-weight: 500;
+            color: rgba(232, 241, 238, 0.74);
         }
 
-        /* nav */
-        .sidebar .nav { padding: 0 .65rem; }
+        /* nav with seamless cutout active tab */
+        .sidebar .nav { padding: 0 0 0 .85rem; }
 
         .sidebar .nav-link {
             display: flex;
             align-items: center;
-            gap: .7rem;
-            padding: .62rem .8rem;
-            margin: .15rem 0;
-            border-radius: 11px;
-            color: var(--uk-ink-2);
-            font-size: .865rem;
-            font-weight: 550;
+            gap: .72rem;
+            padding: .62rem 1rem;
+            margin: .14rem .7rem .14rem 0;
+            border-radius: 9999px;
+            color: rgba(232, 241, 238, 0.86);
+            font-size: .86rem;
+            font-weight: 500;
             white-space: nowrap;
             position: relative;
-            transition: background-color .18s ease, color .18s ease, padding .2s ease;
+            transition: background-color .18s ease, color .18s ease;
         }
 
         .sidebar .nav-link i {
             font-size: 1.05rem;
             min-width: 22px;
             text-align: center;
-            color: var(--uk-muted);
+            color: rgba(212, 164, 52, 0.82);
             transition: color .18s ease, transform .18s ease;
         }
 
         .sidebar .nav-link:hover {
-            background: #f1f5f9;
-            color: var(--uk-ink);
+            background: rgba(255, 255, 255, 0.08);
+            color: #FFFFFF;
         }
 
         .sidebar .nav-link:hover i {
-            color: var(--uk-brand);
-            transform: translateX(1px);
+            color: var(--uk-gold);
         }
 
         .sidebar .nav-link.active {
-            background: var(--uk-brand-soft);
+            background: var(--uk-canvas);
             color: var(--uk-brand) !important;
             font-weight: 700;
-            border: 1px solid var(--uk-brand-soft-border);
+            border-radius: 9999px 0 0 9999px;
+            margin-right: 0;
+            padding-right: 1.25rem;
         }
 
         .sidebar .nav-link.active i {
-            color: var(--uk-brand) !important;
+            color: var(--uk-gold-dark) !important;
+        }
+
+        .sidebar .nav-link.active::before,
+        .sidebar .nav-link.active::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            width: 22px;
+            height: 22px;
+            pointer-events: none;
+        }
+
+        .sidebar .nav-link.active::before {
+            top: -22px;
+            border-bottom-right-radius: 22px;
+            box-shadow: 7px 7px 0 7px var(--uk-canvas);
+        }
+
+        .sidebar .nav-link.active::after {
+            bottom: -22px;
+            border-top-right-radius: 22px;
+            box-shadow: 7px -7px 0 7px var(--uk-canvas);
         }
 
         .section-label {
-            padding: 1.1rem .95rem .35rem;
-            font-size: .63rem;
+            padding: 1.05rem .95rem .32rem;
+            font-size: .62rem;
             font-weight: 700;
             letter-spacing: .12em;
             text-transform: uppercase;
-            color: var(--uk-faint);
+            color: rgba(232, 241, 238, 0.55);
             white-space: nowrap;
         }
 
         /* footer */
         .sidebar-footer {
-            border-top: 1px solid var(--uk-line);
-            padding: .75rem .65rem 1rem;
-            background: #ffffff;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: .75rem .85rem 1rem;
+            background: var(--uk-brand);
+            border-radius: 0 0 24px 0;
         }
 
         .sidebar-footer .nav-link {
-            color: var(--uk-danger);
+            color: #FFDAD6;
+            margin: 0;
+        }
+
+        .sidebar-footer .nav-link i {
+            color: #FFB4AB;
         }
 
         .sidebar-footer .nav-link:hover {
-            background: var(--uk-danger-soft);
-            color: var(--uk-danger);
+            background: rgba(186, 26, 26, 0.25);
+            color: #FFFFFF;
         }
 
         /* collapse */
@@ -227,8 +269,16 @@
         .sidebar.collapsed .nav-text,
         .sidebar.collapsed .section-label,
         .sidebar.collapsed .event-card-wrapper { display: none !important; }
-        .sidebar.collapsed .sidebar-brand { padding: 1.35rem 0 1.1rem; justify-content: center; }
-        .sidebar.collapsed .nav-link { justify-content: center; padding: .68rem 0; }
+        .sidebar.collapsed .sidebar-brand { padding: 1.35rem 0 1.2rem; justify-content: center; }
+        .sidebar.collapsed .nav { padding: 1rem .65rem 0; }
+        .sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: .68rem 0;
+            margin: .2rem 0;
+            border-radius: 14px !important;
+        }
+        .sidebar.collapsed .nav-link.active::before,
+        .sidebar.collapsed .nav-link.active::after { display: none !important; }
         .sidebar.collapsed .nav-link i { min-width: 0; }
 
         /* floating toggle */
@@ -240,18 +290,23 @@
             height: 28px;
             border-radius: 50%;
             border: 1px solid var(--uk-line);
-            background: #fff;
+            background: #FFFFFF;
             color: var(--uk-brand);
             display: grid;
             place-items: center;
             cursor: pointer;
             z-index: 1100;
-            font-size: .7rem;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-            transition: transform .2s ease, background-color .2s ease;
+            font-size: .72rem;
+            box-shadow: 0 4px 10px rgba(27, 36, 34, 0.14);
+            transition: transform .2s ease, background-color .2s ease, color .2s ease;
         }
 
-        .btn-float-toggle:hover { background: #f0fdf4; transform: scale(1.06); }
+        .btn-float-toggle:hover {
+            background: var(--uk-gold);
+            border-color: var(--uk-gold);
+            color: var(--uk-on-gold);
+            transform: scale(1.06);
+        }
 
         /* ---------------- CONTENT ---------------- */
         .content-wrapper {
@@ -270,15 +325,15 @@
 
         /* topbar */
         .topbar {
-            height: 72px;
+            height: 74px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 0 1.75rem;
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: saturate(180%) blur(12px);
-            -webkit-backdrop-filter: saturate(180%) blur(12px);
-            border-bottom: 1px solid var(--uk-line);
+            background: rgba(228, 236, 234, 0.88);
+            backdrop-filter: saturate(160%) blur(12px);
+            -webkit-backdrop-filter: saturate(160%) blur(12px);
+            border-bottom: 1px solid rgba(194, 204, 201, 0.55);
             position: sticky;
             top: 0;
             z-index: 100;
@@ -297,8 +352,8 @@
         }
 
         .topbar-greet .tb-name {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: .95rem;
+            font-family: 'Wix Madefor Display', sans-serif;
+            font-size: .98rem;
             font-weight: 700;
             color: var(--uk-ink);
         }
@@ -307,38 +362,46 @@
             display: inline-flex;
             align-items: center;
             gap: .5rem;
-            padding: .42rem .8rem;
-            border-radius: 999px;
-            background: #fff;
-            border: 1px solid var(--uk-line);
+            padding: .44rem .88rem;
+            border-radius: 9999px;
+            background: #FFFFFF;
+            border: 1px solid rgba(212, 223, 220, 0.9);
             box-shadow: var(--uk-shadow-xs);
             font-size: .77rem;
             font-weight: 600;
-            color: var(--uk-ink-2);
+            color: var(--uk-ink);
         }
 
         /* main */
-        .content-main { padding: 1.9rem 1.75rem 2.75rem; flex: 1 1 auto; }
+        .content-main { padding: 1.75rem 1.75rem 2.75rem; flex: 1 1 auto; }
 
         @media (max-width: 991.98px) {
-            .sidebar { left: calc(-1 * var(--sidebar-width) - 12px); }
+            .sidebar {
+                left: calc(-1 * var(--sidebar-width) - 16px);
+                border-radius: 0 24px 24px 0;
+            }
             .sidebar.active { left: 0 !important; }
+            .sidebar .nav-link.active {
+                border-radius: 9999px;
+                margin-right: .7rem;
+            }
+            .sidebar .nav-link.active::before,
+            .sidebar .nav-link.active::after { display: none !important; }
             .content-wrapper { margin-left: 0 !important; width: 100% !important; }
             .btn-float-toggle { display: none !important; }
             .topbar { padding: 0 1.1rem; height: 66px; }
-            .content-main { padding: 1.35rem 1.1rem 2rem; }
+            .content-main { padding: 1.25rem 1rem 2rem; }
         }
     </style>
 </head>
-    <!-- jQuery & DataTables moved up for early use -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
 
 <body>
     <div class="d-flex">
-        <!-- Sidebar Desktop -->
-        <nav class="sidebar" id="sidebar">
+        <!-- Mobile Drawer Backdrop -->
+        <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+        <!-- Sidebar Desktop & Mobile Drawer -->
+        <nav class="sidebar" id="sidebar" aria-label="Menu Navigasi Utama">
             <button id="toggle-sidebar" class="btn-float-toggle" aria-label="Ciutkan menu">
                 <i class="bi bi-chevron-left" id="toggle-icon"></i>
             </button>
@@ -354,13 +417,17 @@
             <div class="sidebar-scroll-area">
                 <div class="event-card-wrapper">
                     <div class="event-card">
-                        <div class="ec-label"><span class="uk-dot"></span> Event Aktif</div>
+                        <div class="ec-label">
+                            <span>Event Aktif</span>
+                            <span class="uk-dot" aria-hidden="true"></span>
+                        </div>
                         <p class="ec-name"><?= esc(session()->get('nama_event') ?? 'Uji Kompetensi Keahlian') ?></p>
                         <span class="ec-year"><?= esc(session()->get('tahun_pelajaran') ?? 'Tahun pelajaran belum diset') ?></span>
                     </div>
                 </div>
 
                 <div class="nav flex-column">
+                    <div class="section-label">Utama</div>
                     <a href="<?= base_url('dashboard') ?>" class="nav-link <?= (url_is('dashboard*') ? 'active' : '') ?>">
                         <i class="bi bi-grid-1x2-fill"></i>
                         <span class="nav-text">Dashboard</span>
@@ -443,7 +510,7 @@
         <div class="content-wrapper">
             <header class="topbar">
                 <div class="d-flex align-items-center gap-3">
-                    <button class="btn btn-light btn-icon d-lg-none" id="btn-mobile-toggle" aria-label="Buka menu">
+                    <button class="btn btn-white btn-icon d-lg-none" id="btn-mobile-toggle" aria-label="Buka menu">
                         <i class="bi bi-list fs-5"></i>
                     </button>
                     <div class="topbar-greet d-none d-sm-flex">
@@ -453,12 +520,12 @@
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
-                    <span class="tb-chip d-none d-md-inline-flex">
+                    <span class="tb-chip d-none d-md-inline-flex uk-mono">
                         <i class="bi bi-calendar3 text-muted"></i>
                         <?= date('d M Y') ?>
                     </span>
                     <span class="tb-chip">
-                        <span class="uk-dot"></span>
+                        <span class="uk-dot" aria-hidden="true"></span>
                         <span class="badge-role-text text-muted fw-normal">Role</span>
                         <span class="text-primary fw-bold"><?= strtoupper(session()->get('role') ?? '-') ?></span>
                     </span>
@@ -485,7 +552,7 @@
     </div>
 
     <!-- Mobile Bottom Navigation Bar -->
-    <nav class="uk-bottom-bar">
+    <nav class="uk-bottom-bar" aria-label="Navigasi Cepat Mobile">
         <ul class="uk-bottom-bar-nav">
             <li class="uk-bottom-bar-item">
                 <a href="<?= base_url('dashboard') ?>" class="uk-bottom-link <?= (url_is('dashboard*') ? 'active' : '') ?>">
@@ -527,14 +594,25 @@
             const btnMobile = document.getElementById('btn-mobile-toggle');
             const btnDesktop = document.getElementById('toggle-sidebar');
             const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
             const toggleIcon = document.getElementById('toggle-icon');
             const tabletBreakpoint = 992;
+
+            function closeMobileSidebar() {
+                sidebar.classList.remove('active');
+                if (backdrop) backdrop.classList.remove('show');
+            }
 
             if (btnMobile) {
                 btnMobile.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    sidebar.classList.toggle('active');
+                    const open = sidebar.classList.toggle('active');
+                    if (backdrop) backdrop.classList.toggle('show', open);
                 });
+            }
+
+            if (backdrop) {
+                backdrop.addEventListener('click', closeMobileSidebar);
             }
 
             if (btnDesktop) {
@@ -554,7 +632,7 @@
             document.addEventListener('click', (e) => {
                 if (window.innerWidth < tabletBreakpoint && sidebar.classList.contains('active')) {
                     if (!sidebar.contains(e.target) && !btnMobile.contains(e.target)) {
-                        sidebar.classList.remove('active');
+                        closeMobileSidebar();
                     }
                 }
             });
@@ -620,8 +698,8 @@
                 text: "Semua data siswa dan nilai dalam session ini akan ikut terhapus!",
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#ef4444',
-                cancelButtonColor: '#64748b',
+                confirmButtonColor: '#BA1A1A',
+                cancelButtonColor: '#495653',
                 confirmButtonText: 'Ya, Hapus!',
                 cancelButtonText: 'Batal',
                 reverseButtons: true
@@ -664,7 +742,7 @@
                 icon: icon || 'info',
                 title: title,
                 text: text || '',
-                confirmButtonColor: '#059669',
+                confirmButtonColor: '#263B36',
                 confirmButtonText: 'Mengerti'
             });
         };
@@ -674,8 +752,8 @@
                 icon: 'warning',
                 showCancelButton: true,
                 reverseButtons: true,
-                confirmButtonColor: '#059669',
-                cancelButtonColor: '#64748b',
+                confirmButtonColor: '#263B36',
+                cancelButtonColor: '#495653',
                 confirmButtonText: 'Ya, Lanjutkan',
                 cancelButtonText: 'Batal'
             }, opts || {})).then(function (r) { return r.isConfirmed; });
@@ -687,8 +765,8 @@
                 text: "Anda harus login kembali untuk mengakses data.",
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#059669',
-                cancelButtonColor: '#64748b',
+                confirmButtonColor: '#263B36',
+                cancelButtonColor: '#495653',
                 confirmButtonText: 'Ya, Keluar!',
                 cancelButtonText: 'Batal',
                 reverseButtons: true
@@ -699,11 +777,6 @@
             })
         }
     </script>
-
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
-    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
 
     <script>
         $(document).ready(function() {

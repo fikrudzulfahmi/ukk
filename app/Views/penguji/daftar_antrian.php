@@ -71,31 +71,32 @@
 
     .pos-chip {
         white-space: nowrap;
-        border-radius: 999px;
+        border-radius: 9999px;
         padding: .45rem .95rem;
         font-size: .8rem;
         font-weight: 600;
-        border: 1px solid #d1fae5;
+        border: 1px solid var(--uk-line-strong);
         background: #fff;
-        color: #047857;
+        color: var(--uk-brand);
         flex-shrink: 0;
+        transition: all .16s ease;
     }
 
     .pos-chip.is-active {
-        background: #059669;
-        border-color: #059669;
+        background: var(--uk-brand);
+        border-color: var(--uk-brand);
         color: #fff;
-        box-shadow: 0 6px 14px -8px rgba(5, 150, 105, .9);
+        box-shadow: 0 6px 14px -8px rgba(38, 59, 54, .65);
     }
 
     /* Kartu sesi (mobile) */
     .sesi-card {
         background: #fff;
-        border: 1px solid var(--uk-line, #e2e8f0);
-        border-radius: 16px;
-        padding: .85rem;
-        margin-bottom: .75rem;
-        box-shadow: 0 4px 14px -10px rgba(15, 23, 42, .3);
+        border: 1px solid var(--uk-line);
+        border-radius: 20px;
+        padding: .95rem;
+        margin-bottom: .8rem;
+        box-shadow: var(--uk-shadow-sm);
     }
 
     .sesi-card__head {
@@ -110,29 +111,29 @@
         display: inline-flex;
         align-items: center;
         gap: .35rem;
-        background: #ecfdf5;
-        color: #047857;
-        border: 1px solid #a7f3d0;
-        border-radius: 999px;
+        background: var(--uk-brand-on-container);
+        color: var(--uk-brand);
+        border: 1px solid var(--uk-brand-soft-border);
+        border-radius: 9999px;
         font-size: .72rem;
-        font-weight: 800;
+        font-weight: 700;
         letter-spacing: .04em;
         text-transform: uppercase;
-        padding: .28rem .7rem;
+        padding: .28rem .72rem;
     }
 
     .sesi-status {
         font-size: .68rem;
-        font-weight: 800;
+        font-weight: 700;
         letter-spacing: .05em;
         text-transform: uppercase;
-        border-radius: 999px;
+        border-radius: 9999px;
         padding: .25rem .65rem;
     }
 
-    .sesi-status.is-done { background: #d1fae5; color: #047857; }
-    .sesi-status.is-progress { background: #fef3c7; color: #b45309; }
-    .sesi-status.is-waiting { background: #f1f5f9; color: #64748b; }
+    .sesi-status.is-done { background: var(--uk-success-soft); color: var(--uk-success-ink); }
+    .sesi-status.is-progress { background: var(--uk-warning-soft); color: var(--uk-warning-ink); }
+    .sesi-status.is-waiting { background: var(--uk-surface-container); color: var(--uk-muted); }
 
     .sesi-student {
         display: flex;
