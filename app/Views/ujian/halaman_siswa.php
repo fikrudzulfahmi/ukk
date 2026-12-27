@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Wix+Madefor+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="<?= base_url('assets/css/ukk.css') ?>">
@@ -17,108 +18,142 @@
     <style>
         body {
             background-color: var(--uk-canvas);
-            padding-bottom: 95px;
+            padding-bottom: 100px;
         }
 
+        /* Exact Stitch Sticky Exam Header */
         .exam-head {
-            position: relative;
-            overflow: hidden;
-            border-radius: 20px;
-            padding: 1.2rem 1.4rem;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            border-radius: 0 0 20px 20px;
+            padding: .85rem 1.25rem;
             color: #fff;
-            background:
-                radial-gradient(120% 140% at 100% 0%, rgba(212, 164, 52, .22), transparent 52%),
-                linear-gradient(135deg, #263B36 0%, #3D524D 100%);
-            box-shadow: 0 16px 36px -20px rgba(38, 59, 54, 0.55);
+            background: var(--uk-brand-container);
+            box-shadow: 0 8px 22px -12px rgba(27, 36, 34, 0.35);
         }
 
         .exam-head__name {
             font-family: 'Wix Madefor Display', sans-serif;
-            font-size: 1.12rem;
+            font-size: 1rem;
             font-weight: 700;
-            letter-spacing: -.02em;
-            margin: 0 0 .15rem;
+            letter-spacing: -.015em;
+            margin: 0;
+            color: #FFFFFF;
         }
 
         .exam-head__meta {
-            font-size: .8rem;
-            color: rgba(232, 241, 238, .84);
+            font-size: .78rem;
+            color: var(--uk-brand-on-container);
             display: flex;
             align-items: center;
-            gap: .45rem;
+            gap: .35rem;
         }
 
-        .exam-head__badge {
-            font-size: .7rem;
-            font-weight: 700;
-            letter-spacing: .08em;
-            text-transform: uppercase;
-            padding: .35rem .78rem;
-            border-radius: 9999px;
-            background: rgba(212, 164, 52, .2);
-            border: 1px solid rgba(212, 164, 52, .42);
-            color: var(--uk-gold);
-        }
-
+        /* Gold Timer Pill matching Stitch */
         .timer-box {
             display: inline-flex;
             align-items: center;
-            gap: .5rem;
+            gap: .4rem;
             font-family: 'Red Hat Mono', monospace;
             font-variant-numeric: tabular-nums;
-            font-size: 1.15rem;
+            font-size: .95rem;
             font-weight: 600;
-            padding: .42rem .9rem;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, .14);
-            border: 1px solid rgba(255, 255, 255, .24);
+            padding: .38rem .78rem;
+            border-radius: 10px;
+            background: var(--uk-gold);
+            color: var(--uk-on-gold);
+            border: none;
+        }
+
+        #btnFullscreen {
+            background: var(--uk-brand) !important;
+            color: var(--uk-brand-on-container) !important;
+            border: none !important;
+            border-radius: 10px;
         }
 
         .timer-box.warn {
-            background: rgba(251, 191, 36, .25);
-            border-color: rgba(251, 191, 36, .6);
+            background: #f59e0b;
+            color: #261900;
         }
 
         .timer-box.danger {
-            background: rgba(239, 68, 68, .3);
-            border-color: rgba(248, 113, 113, .7);
+            background: var(--uk-danger);
+            color: #FFFFFF;
             animation: pulse 1.4s infinite;
         }
 
         @keyframes pulse {
-            50% { opacity: .65; }
+            50% { opacity: .7; }
+        }
+
+        .exam-status-banner {
+            background: #FFFFFF;
+            border: none !important;
+            border-radius: 16px;
+            box-shadow: var(--uk-shadow-xs);
+        }
+
+        #violationInfo {
+            display: inline-block;
+            background: var(--uk-warning-soft);
+            color: var(--uk-warning-ink) !important;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: .75rem;
+            font-variant-numeric: tabular-nums;
         }
 
         .soal-card {
-            border: 1px solid var(--uk-line) !important;
-            border-radius: 18px !important;
+            border: none !important;
+            border-radius: 24px !important;
             box-shadow: var(--uk-shadow-sm) !important;
             background: #ffffff;
         }
 
         .soal-card .badge {
-            background: var(--uk-brand-soft) !important;
-            color: var(--uk-brand) !important;
+            background: var(--uk-brand) !important;
+            color: #FFFFFF !important;
             font-size: .72rem;
-            font-weight: 700;
-            letter-spacing: .04em;
-            padding: .45rem .8rem;
-            border-radius: 9px;
+            font-weight: 600;
+            letter-spacing: .02em;
+            padding: .38rem .85rem;
+            border-radius: 9999px;
         }
 
         .soal-card p.fw-semibold {
-            font-size: .98rem;
-            line-height: 1.65;
+            font-size: 1rem;
+            line-height: 1.6;
             color: var(--uk-ink) !important;
         }
 
+        /* Exact Stitch Options A-D */
         .option-btn {
-            border: 1px solid var(--uk-line);
-            background: #ffffff;
-            border-radius: 12px !important;
-            font-size: .9rem;
-            color: var(--uk-ink-2);
-            transition: all .16s ease;
+            border: 1px solid var(--uk-line-strong);
+            background: var(--uk-surface-low);
+            border-radius: 14px !important;
+            font-size: .92rem;
+            color: var(--uk-ink);
+            display: flex;
+            align-items: flex-start;
+            gap: .75rem;
+            transition: all .15s ease;
+        }
+
+        .option-btn .opt-key {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            flex: 0 0 28px;
+            border-radius: 50%;
+            background: var(--uk-surface-container);
+            color: var(--uk-ink);
+            font-weight: 700;
+            font-size: .8rem;
         }
 
         .option-btn:hover {
@@ -129,25 +164,30 @@
 
         .btn-check:checked + .option-btn {
             border-color: var(--uk-brand) !important;
-            background: var(--uk-brand-on-container) !important;
-            color: var(--uk-brand) !important;
+            background: var(--uk-brand-container) !important;
+            color: #FFFFFF !important;
             font-weight: 600;
-            box-shadow: 0 0 0 3px rgba(38, 59, 54, .14);
+            box-shadow: 0 8px 18px -10px rgba(38, 59, 54, .5);
+        }
+
+        .btn-check:checked + .option-btn .opt-key {
+            background: var(--uk-gold) !important;
+            color: var(--uk-on-gold) !important;
         }
 
         .floating-nav {
             position: fixed;
-            top: 24px;
-            right: 24px;
-            width: 260px;
+            top: 86px;
+            right: 20px;
+            width: 256px;
             background: #ffffff;
             padding: 1rem;
-            border-radius: 18px;
-            border: 1px solid var(--uk-line);
+            border-radius: 20px;
+            border: none;
             box-shadow: var(--uk-shadow);
-            max-height: 85vh;
+            max-height: 80vh;
             overflow-y: auto;
-            z-index: 1000;
+            z-index: 800;
         }
 
         .floating-nav h6 {
@@ -161,57 +201,56 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 6px;
+            gap: 7px;
         }
 
+        /* Exact Stitch Circular Question Numbers */
         .nav-box {
-            width: 40px;
-            height: 40px;
+            width: 38px;
+            height: 38px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid var(--uk-line);
-            border-radius: 10px;
+            border: none;
+            border-radius: 9999px;
             cursor: pointer;
-            font-weight: 700;
-            font-size: .85rem;
+            font-weight: 600;
+            font-size: .84rem;
+            font-variant-numeric: tabular-nums;
             text-decoration: none;
             color: var(--uk-muted);
-            background-color: #fff;
-            transition: .18s ease;
+            background-color: var(--uk-surface-container);
+            transition: .16s ease;
         }
 
         .nav-box:hover {
-            border-color: var(--uk-brand);
-            color: var(--uk-brand);
-            background: var(--uk-surface-container);
+            background: var(--uk-gold);
+            color: var(--uk-on-gold);
         }
 
         .nav-box.answered {
-            background: var(--uk-brand);
-            border-color: transparent;
-            color: #ffffff;
-            box-shadow: 0 4px 10px -2px rgba(38, 59, 54, 0.35);
+            background: var(--uk-success);
+            color: #FFFFFF;
         }
 
+        /* Gold Finish Button matching Stitch */
         .btn-finish {
-            background: var(--uk-danger);
+            background: var(--uk-gold);
+            color: var(--uk-on-gold) !important;
             border: none;
             border-radius: 14px;
             font-weight: 700;
-            letter-spacing: .02em;
-            box-shadow: 0 12px 24px -12px rgba(186, 26, 26, .65);
+            letter-spacing: .01em;
+            box-shadow: 0 10px 22px -10px rgba(122, 89, 0, .48);
         }
 
         .btn-finish:hover {
-            background: var(--uk-danger-ink);
-            color: #fff;
+            background: var(--uk-gold-hover);
+            color: var(--uk-on-gold) !important;
         }
 
         .fs-overlay.gate-mulai {
-            background:
-                radial-gradient(120% 120% at 50% 0%, rgba(212, 164, 52, .22), transparent 56%),
-                linear-gradient(160deg, #263B36 0%, #3D524D 100%);
+            background: var(--uk-brand-container);
             z-index: 1085;
         }
 
@@ -225,10 +264,20 @@
             align-items: center;
             justify-content: center;
             padding: 1.5rem;
-            background: rgba(15, 23, 42, .92);
+            background: rgba(38, 59, 54, .95);
             color: #fff;
             text-align: center;
             backdrop-filter: blur(6px);
+        }
+
+        .pause-modal-card {
+            background: #FFFFFF;
+            color: var(--uk-ink);
+            border-radius: 24px;
+            padding: 1.75rem;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: var(--uk-shadow-lg);
         }
 
         .fs-overlay.show {
@@ -291,31 +340,32 @@
 
 <body>
 
-    <div class="container py-4" style="max-width: 1080px;">
-        <div class="exam-head mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div>
-                <p class="exam-head__name mb-0"><?= esc($siswa['nama_siswa']) ?></p>
-                <div class="exam-head__meta">
-                    <i class="bi bi-person-vcard"></i> <?= esc($siswa['kelas']) ?>
-                    <span class="mx-1 opacity-50">•</span>
-                    <i class="bi bi-journal-text"></i> Ujian Teori UKK
-                </div>
-            </div>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                <span class="timer-box" id="timerBox"><i class="bi bi-stopwatch"></i> <span id="timer">--:--</span></span>
-                <button type="button" id="btnFullscreen" class="btn btn-sm btn-light fw-semibold">
-                    <i class="bi bi-arrows-fullscreen me-1"></i> Layar Penuh
-                </button>
+    <div class="exam-head mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <p class="exam-head__name mb-0"><?= esc($siswa['nama_siswa']) ?></p>
+            <div class="exam-head__meta">
+                <?= esc($siswa['kelas']) ?> &middot; Ujian Teori UKK
             </div>
         </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="timer-box" id="timerBox">
+                <span class="material-symbols-outlined" style="font-size:17px;" aria-hidden="true">timer</span>
+                <span id="timer">--:--</span>
+            </span>
+            <button type="button" id="btnFullscreen" class="btn btn-sm fw-semibold d-inline-flex align-items-center gap-1">
+                <span class="material-symbols-outlined" style="font-size:17px;" aria-hidden="true">fullscreen</span>
+                <span class="d-none d-sm-inline">Layar Penuh</span>
+            </button>
+        </div>
+    </div>
 
-        <div class="alert alert-light border d-flex align-items-start gap-2 py-2 px-3 mb-4 small" role="alert">
-            <i class="bi bi-info-circle text-success mt-1"></i>
-            <div>
-                Waktu berjalan di server dan tidak bisa direset. Jangan menutup browser sebelum menekan
-                <strong>Selesai &amp; Kunci</strong>. Jawaban tersimpan otomatis setiap kali dipilih.
-                <span class="d-block mt-1 text-muted" id="violationInfo">Pelanggaran tercatat: <?= (int) $pelanggaran ?><?= $settings['mode_ketat'] ? ' / ' . (int) $settings['batas_pelanggaran'] : '' ?></span>
+    <div class="container py-3" style="max-width: 1040px;">
+        <div class="alert exam-status-banner d-flex flex-wrap align-items-center justify-content-between gap-2 py-2 px-3 mb-4 small" role="alert">
+            <div class="d-flex align-items-center gap-2" style="color: var(--uk-teal);">
+                <span class="material-symbols-outlined" style="font-size:19px;" aria-hidden="true">cloud_done</span>
+                <span class="text-muted">Jawaban tersimpan otomatis. Jangan tutup browser sebelum menekan <strong>Selesai &amp; Kunci</strong>.</span>
             </div>
+            <span id="violationInfo">Pelanggaran: <?= (int) $pelanggaran ?><?= $settings['mode_ketat'] ? ' / ' . (int) $settings['batas_pelanggaran'] : '' ?></span>
         </div>
 
         <div class="floating-nav">
@@ -346,7 +396,8 @@
                                 data-soal="<?= $s['id_soal'] ?>"
                                 <?= $sudah_dijawab ?>>
                             <label class="btn option-btn text-start p-3" for="q<?= $s['id_soal'] . $opt ?>">
-                                <span class="fw-bold me-2 text-success"><?= $opt ?>.</span> <?= esc($s['opsi_' . strtolower($opt)]) ?>
+                                <span class="opt-key"><?= $opt ?></span>
+                                <span><?= esc($s['opsi_' . strtolower($opt)]) ?></span>
                             </label>
                         <?php endforeach; ?>
                     </div>
@@ -354,9 +405,10 @@
             </div>
         <?php endforeach; ?>
 
-        <div class="p-3">
-            <button id="btnSelesai" class="btn btn-finish text-white w-100 py-3 shadow">
-                <i class="bi bi-lock-fill me-2"></i> SELESAI &amp; KUNCI JAWABAN
+        <div class="p-2">
+            <button id="btnSelesai" class="btn btn-finish w-100 py-3 d-inline-flex align-items-center justify-content-center gap-2">
+                <span class="material-symbols-outlined" style="font-size:20px;" aria-hidden="true">lock</span>
+                <span>Selesai &amp; Kunci Jawaban</span>
             </button>
         </div>
     </div>
@@ -384,31 +436,33 @@
                 <strong>dijeda</strong> dan hanya pengawas yang bisa membuka. Waktu tetap berjalan.
             </p>
 
-            <button type="button" class="btn btn-light btn-lg w-100 fw-bold text-success" id="btnMulaiKerja">
-                <i class="bi bi-play-fill me-1"></i> Mulai Mengerjakan
+            <button type="button" class="btn btn-gold btn-lg w-100 fw-bold" id="btnMulaiKerja">
+                <span class="material-symbols-outlined me-1" style="font-size:22px;" aria-hidden="true">play_arrow</span> Mulai Mengerjakan
             </button>
             <p class="small text-warning mt-2 mb-0" id="mulaiError"></p>
         </div>
     </div>
 
     <div class="fs-overlay" id="fsOverlay">
-        <div style="max-width:440px;width:100%">
-            <i class="bi bi-shield-lock-fill display-4 d-block mb-3"></i>
-            <h5 class="fw-bold mb-2">Ujian dijeda</h5>
-            <p class="mb-2 small opacity-75" id="lockReason">Anda keluar dari layar ujian. Waktu tetap berjalan.</p>
-            <p class="fw-bold mb-3" style="font-size:1.6rem;letter-spacing:.05em"><span id="lockTimer">--:--</span></p>
+        <div class="pause-modal-card">
+            <span class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle" style="width:52px;height:52px;background:var(--uk-danger-soft);color:var(--uk-danger);">
+                <span class="material-symbols-outlined" style="font-size:28px;" aria-hidden="true">lock_clock</span>
+            </span>
+            <h5 class="fw-bold mb-2 text-dark">Ujian Dijeda Sementara</h5>
+            <p class="mb-2 small text-muted" id="lockReason">Anda keluar dari layar ujian. Waktu tetap berjalan.</p>
+            <p class="fw-bold mb-3 uk-mono text-primary" style="font-size:1.55rem;letter-spacing:.05em"><span id="lockTimer">--:--</span></p>
 
             <div id="pinWrap" class="d-none">
-                <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="form-control form-control-lg text-center mb-2"
+                <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="form-control form-control-lg text-center mb-2 uk-mono"
                     id="pinInput" placeholder="PIN pengawas" autocomplete="off">
-                <button type="button" class="btn btn-success w-100 py-2 fw-semibold" id="btnPin">
-                    <i class="bi bi-unlock-fill me-1"></i> Buka &amp; Lanjutkan
+                <button type="button" class="btn btn-primary w-100 py-2 fw-semibold" id="btnPin">
+                    <span class="material-symbols-outlined me-1" style="font-size:18px;" aria-hidden="true">lock_open</span> Buka &amp; Lanjutkan
                 </button>
-                <p class="small text-warning mt-2 mb-0" id="pinError"></p>
+                <p class="small text-danger mt-2 mb-0" id="pinError"></p>
             </div>
 
-            <p class="small opacity-75 mt-3 mb-0" id="lockInfo">Panggil pengawas untuk membuka ujian Anda.</p>
-            <button type="button" class="btn btn-link text-white-50 btn-sm mt-2 d-none" id="btnResumeFs">Kembali ke layar penuh</button>
+            <p class="small text-muted mt-3 mb-0" id="lockInfo">Panggil pengawas untuk membuka ujian Anda.</p>
+            <button type="button" class="btn btn-link text-muted btn-sm mt-2 d-none" id="btnResumeFs">Kembali ke layar penuh</button>
         </div>
     </div>
 

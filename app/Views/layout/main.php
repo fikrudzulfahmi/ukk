@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Wix+Madefor+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
@@ -23,10 +24,10 @@
         :root {
             --sidebar-width: 264px;
             --sidebar-collapsed-width: 84px;
-            --transition-speed: .26s;
+            --transition-speed: .24s;
         }
 
-        /* ---------------- SIDEBAR (STITCH SAGE & OCHRE — DEEP SLATE-TEAL) ---------------- */
+        /* ---------------- SIDEBAR (EXACT STITCH SAGE & OCHRE) ---------------- */
         .sidebar {
             position: fixed;
             top: 0;
@@ -39,7 +40,6 @@
             background: var(--uk-brand-container);
             color: var(--uk-brand-on-container);
             border-radius: 0 24px 24px 0;
-            box-shadow: 6px 0 24px -10px rgba(27, 36, 34, 0.18);
             transition: width var(--transition-speed) cubic-bezier(.4, 0, .2, 1), left var(--transition-speed) ease;
         }
 
@@ -47,7 +47,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(27, 36, 34, 0.48);
+            background: rgba(38, 59, 54, 0.5);
             backdrop-filter: blur(2px);
             z-index: 1025;
         }
@@ -60,153 +60,178 @@
             flex: 1 1 auto;
             overflow-y: auto;
             overflow-x: hidden;
-            padding-bottom: 1.5rem;
+            padding-bottom: 1rem;
             scrollbar-width: thin;
-            scrollbar-color: rgba(232, 241, 238, 0.28) transparent;
+            scrollbar-color: rgba(232, 241, 238, 0.25) transparent;
         }
 
         .sidebar-scroll-area::-webkit-scrollbar { width: 4px; }
         .sidebar-scroll-area::-webkit-scrollbar-track { background: transparent; }
-        .sidebar-scroll-area::-webkit-scrollbar-thumb { background: rgba(232, 241, 238, 0.28); border-radius: 10px; }
+        .sidebar-scroll-area::-webkit-scrollbar-thumb { background: rgba(232, 241, 238, 0.25); border-radius: 10px; }
 
-        /* branding header band */
+        /* Centered dark-teal brand header matching Stitch */
         .sidebar-brand {
+            position: relative;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: .85rem;
-            padding: 1.35rem 1.25rem 1.2rem;
+            text-align: center;
+            gap: .55rem;
+            padding: 1.55rem 1rem 1.2rem;
             background: var(--uk-brand);
             border-radius: 0 24px 0 0;
-            white-space: nowrap;
             overflow: hidden;
         }
 
         .brand-mark {
-            flex: 0 0 auto;
-            width: 44px;
-            height: 44px;
+            width: 64px;
+            height: 64px;
             border-radius: 50%;
+            padding: 3px;
             display: grid;
             place-items: center;
-            background: rgba(212, 164, 52, 0.16);
+            background: rgba(255, 255, 255, 0.08);
             border: 2px solid var(--uk-gold);
             color: var(--uk-gold);
-            font-size: 1.2rem;
+            flex-shrink: 0;
         }
 
-        .brand-copy { line-height: 1.18; overflow: hidden; }
+        .brand-mark .material-symbols-outlined {
+            font-size: 30px;
+            color: var(--uk-gold);
+            font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .brand-copy { line-height: 1.22; min-width: 0; width: 100%; }
         .brand-copy .brand-title {
             font-family: 'Wix Madefor Display', sans-serif;
-            font-size: 1rem;
+            font-size: .95rem;
             font-weight: 700;
             color: #FFFFFF;
-            letter-spacing: -.015em;
+            letter-spacing: .04em;
+            text-transform: uppercase;
             display: block;
         }
         .brand-copy .brand-sub {
-            font-size: .68rem;
-            color: rgba(232, 241, 238, 0.72);
-            letter-spacing: .06em;
-            text-transform: uppercase;
-            font-weight: 600;
+            font-size: .75rem;
+            color: rgba(232, 241, 238, 0.78);
+            font-weight: 400;
         }
 
-        /* event card */
-        .event-card-wrapper { padding: 1rem 1rem .7rem; }
+        /* Inside-corner collapse / close button matching Stitch */
+        .btn-sidebar-toggle {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: var(--uk-brand-container);
+            color: var(--uk-brand-on-container);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color .16s ease, color .16s ease;
+        }
+
+        .btn-sidebar-toggle:hover {
+            background: var(--uk-gold);
+            color: var(--uk-on-gold);
+        }
+
+        .btn-sidebar-toggle .material-symbols-outlined {
+            font-size: 17px;
+        }
+
+        /* Event Aktif Card */
+        .event-card-wrapper { padding: 1rem 1rem .65rem; }
 
         .event-card {
-            position: relative;
-            overflow: hidden;
             border-radius: 14px;
-            padding: .85rem .95rem;
+            padding: .78rem .9rem;
             background: var(--uk-brand);
-            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .event-card .ec-label {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: .63rem;
+            font-size: .64rem;
             font-weight: 700;
-            letter-spacing: .1em;
+            letter-spacing: .08em;
             text-transform: uppercase;
-            color: rgba(232, 241, 238, 0.72);
-            margin-bottom: .35rem;
+            color: rgba(232, 241, 238, 0.76);
+            margin-bottom: .3rem;
         }
 
         .event-card .ec-label .uk-dot {
-            width: 7px;
-            height: 7px;
-            background: #34d399;
-            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
         }
 
         .event-card .ec-name {
-            font-family: 'Wix Madefor Display', sans-serif;
             font-size: .84rem;
-            font-weight: 700;
+            font-weight: 600;
             color: #FFFFFF;
-            line-height: 1.35;
+            line-height: 1.3;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
-            margin: 0 0 .2rem;
+            margin: 0 0 .15rem;
         }
 
         .event-card .ec-year {
-            font-size: .72rem;
-            font-weight: 500;
-            color: rgba(232, 241, 238, 0.74);
+            font-size: .74rem;
+            font-weight: 400;
+            color: rgba(232, 241, 238, 0.78);
         }
 
-        /* nav with seamless cutout active tab */
-        .sidebar .nav { padding: 0 0 0 .85rem; }
+        /* Nav with exact Stitch seamless active tab cutout */
+        .sidebar .nav { padding: 0 0 0 1rem; }
 
         .sidebar .nav-link {
             display: flex;
             align-items: center;
-            gap: .72rem;
-            padding: .62rem 1rem;
-            margin: .14rem .7rem .14rem 0;
-            border-radius: 9999px;
-            color: rgba(232, 241, 238, 0.86);
-            font-size: .86rem;
-            font-weight: 500;
+            gap: .75rem;
+            padding: .52rem 1rem;
+            margin: .1rem 1rem .1rem 0;
+            border-radius: 10px;
+            color: var(--uk-brand-on-container);
+            font-size: .88rem;
+            font-weight: 400;
             white-space: nowrap;
             position: relative;
-            transition: background-color .18s ease, color .18s ease;
+            transition: background-color .16s ease, color .16s ease;
         }
 
-        .sidebar .nav-link i {
-            font-size: 1.05rem;
-            min-width: 22px;
-            text-align: center;
-            color: rgba(212, 164, 52, 0.82);
-            transition: color .18s ease, transform .18s ease;
+        .sidebar .nav-link .material-symbols-outlined {
+            font-size: 20px;
+            color: var(--uk-gold);
+            flex-shrink: 0;
+            transition: color .16s ease;
         }
 
         .sidebar .nav-link:hover {
-            background: rgba(255, 255, 255, 0.08);
+            background: var(--uk-brand);
             color: #FFFFFF;
-        }
-
-        .sidebar .nav-link:hover i {
-            color: var(--uk-gold);
         }
 
         .sidebar .nav-link.active {
             background: var(--uk-canvas);
             color: var(--uk-brand) !important;
-            font-weight: 700;
+            font-weight: 600;
             border-radius: 9999px 0 0 9999px;
             margin-right: 0;
-            padding-right: 1.25rem;
+            padding: .68rem 1rem;
         }
 
-        .sidebar .nav-link.active i {
-            color: var(--uk-gold-dark) !important;
+        .sidebar .nav-link.active .material-symbols-outlined {
+            color: var(--uk-brand) !important;
+            font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
         }
 
         .sidebar .nav-link.active::before,
@@ -214,99 +239,95 @@
             content: "";
             position: absolute;
             right: 0;
-            width: 22px;
-            height: 22px;
+            width: 24px;
+            height: 24px;
             pointer-events: none;
         }
 
         .sidebar .nav-link.active::before {
-            top: -22px;
-            border-bottom-right-radius: 22px;
-            box-shadow: 7px 7px 0 7px var(--uk-canvas);
+            top: -24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 8px 8px 0 8px var(--uk-canvas);
         }
 
         .sidebar .nav-link.active::after {
-            bottom: -22px;
-            border-top-right-radius: 22px;
-            box-shadow: 7px -7px 0 7px var(--uk-canvas);
+            bottom: -24px;
+            border-top-right-radius: 24px;
+            box-shadow: 8px -8px 0 8px var(--uk-canvas);
         }
 
         .section-label {
-            padding: 1.05rem .95rem .32rem;
-            font-size: .62rem;
-            font-weight: 700;
-            letter-spacing: .12em;
+            padding: .95rem .75rem .28rem;
+            font-size: .64rem;
+            font-weight: 600;
+            letter-spacing: .09em;
             text-transform: uppercase;
-            color: rgba(232, 241, 238, 0.55);
+            color: rgba(232, 241, 238, 0.62);
             white-space: nowrap;
         }
 
-        /* footer */
+        /* Sidebar bottom motif & logout */
         .sidebar-footer {
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            padding: .75rem .85rem 1rem;
-            background: var(--uk-brand);
+            border-top: 1px solid rgba(38, 59, 54, 0.8);
+            padding: .85rem 1rem 1.15rem;
+            background: var(--uk-brand-container);
             border-radius: 0 0 24px 0;
+            display: flex;
+            flex-direction: column;
+            gap: .65rem;
         }
 
-        .sidebar-footer .nav-link {
-            color: #FFDAD6;
-            margin: 0;
+        .sidebar-motif {
+            width: 100%;
+            height: 40px;
+            opacity: .65;
         }
 
-        .sidebar-footer .nav-link i {
-            color: #FFB4AB;
+        .btn-sidebar-logout {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            width: 100%;
+            padding: .62rem .95rem;
+            border-radius: 10px;
+            border: none;
+            background: var(--uk-brand);
+            color: var(--uk-brand-on-container);
+            font-size: .88rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color .16s ease, color .16s ease;
         }
 
-        .sidebar-footer .nav-link:hover {
-            background: rgba(186, 26, 26, 0.25);
+        .btn-sidebar-logout .material-symbols-outlined {
+            font-size: 20px;
+        }
+
+        .btn-sidebar-logout:hover {
+            background: var(--uk-danger);
             color: #FFFFFF;
         }
 
-        /* collapse */
+        /* Collapsed state */
         .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
         .sidebar.collapsed .brand-copy,
         .sidebar.collapsed .nav-text,
         .sidebar.collapsed .section-label,
-        .sidebar.collapsed .event-card-wrapper { display: none !important; }
-        .sidebar.collapsed .sidebar-brand { padding: 1.35rem 0 1.2rem; justify-content: center; }
-        .sidebar.collapsed .nav { padding: 1rem .65rem 0; }
+        .sidebar.collapsed .event-card-wrapper,
+        .sidebar.collapsed .sidebar-motif { display: none !important; }
+        .sidebar.collapsed .sidebar-brand { padding: 3.1rem .5rem 1.1rem; }
+        .sidebar.collapsed .brand-mark { width: 46px; height: 46px; }
+        .sidebar.collapsed .brand-mark .material-symbols-outlined { font-size: 24px; }
+        .sidebar.collapsed .nav { padding: .85rem .65rem 0; }
         .sidebar.collapsed .nav-link {
             justify-content: center;
             padding: .68rem 0;
-            margin: .2rem 0;
-            border-radius: 14px !important;
+            margin: .18rem 0;
+            border-radius: 12px !important;
         }
         .sidebar.collapsed .nav-link.active::before,
         .sidebar.collapsed .nav-link.active::after { display: none !important; }
-        .sidebar.collapsed .nav-link i { min-width: 0; }
-
-        /* floating toggle */
-        .btn-float-toggle {
-            position: absolute;
-            right: -14px;
-            top: 26px;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            border: 1px solid var(--uk-line);
-            background: #FFFFFF;
-            color: var(--uk-brand);
-            display: grid;
-            place-items: center;
-            cursor: pointer;
-            z-index: 1100;
-            font-size: .72rem;
-            box-shadow: 0 4px 10px rgba(27, 36, 34, 0.14);
-            transition: transform .2s ease, background-color .2s ease, color .2s ease;
-        }
-
-        .btn-float-toggle:hover {
-            background: var(--uk-gold);
-            border-color: var(--uk-gold);
-            color: var(--uk-on-gold);
-            transform: scale(1.06);
-        }
+        .sidebar.collapsed .btn-sidebar-logout { justify-content: center; padding: .68rem 0; }
 
         /* ---------------- CONTENT ---------------- */
         .content-wrapper {
@@ -323,74 +344,83 @@
             width: calc(100% - var(--sidebar-collapsed-width));
         }
 
-        /* topbar */
-        .topbar {
-            height: 74px;
+        /* Clean editorial header directly on Sage-Mint canvas */
+        .page-topbar {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            padding: 0 1.75rem;
-            background: rgba(228, 236, 234, 0.88);
-            backdrop-filter: saturate(160%) blur(12px);
-            -webkit-backdrop-filter: saturate(160%) blur(12px);
-            border-bottom: 1px solid rgba(194, 204, 201, 0.55);
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            gap: 1rem;
+            padding: 1.5rem 1.85rem 1.1rem;
         }
 
-        .topbar-greet {
-            display: flex;
-            flex-direction: column;
-            line-height: 1.25;
-        }
-
-        .topbar-greet .tb-label {
-            font-size: .74rem;
-            color: var(--uk-muted);
-            font-weight: 500;
-        }
-
-        .topbar-greet .tb-name {
+        .page-topbar-title {
             font-family: 'Wix Madefor Display', sans-serif;
-            font-size: .98rem;
+            font-size: 1.65rem;
             font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
             color: var(--uk-ink);
+            margin: 0;
         }
 
-        .tb-chip {
+        .page-topbar-sub {
+            font-size: .82rem;
+            color: var(--uk-muted);
+            margin: .2rem 0 0;
+        }
+
+        .role-pill {
             display: inline-flex;
             align-items: center;
-            gap: .5rem;
-            padding: .44rem .88rem;
+            gap: .45rem;
+            padding: .46rem .95rem;
             border-radius: 9999px;
             background: #FFFFFF;
-            border: 1px solid rgba(212, 223, 220, 0.9);
-            box-shadow: var(--uk-shadow-xs);
-            font-size: .77rem;
+            color: var(--uk-brand);
+            font-size: .78rem;
             font-weight: 600;
-            color: var(--uk-ink);
+            box-shadow: var(--uk-shadow-xs);
         }
 
-        /* main */
-        .content-main { padding: 1.75rem 1.75rem 2.75rem; flex: 1 1 auto; }
+        .role-pill .material-symbols-outlined {
+            font-size: 17px;
+            color: var(--uk-teal);
+        }
+
+        .btn-mobile-menu {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: none;
+            background: #FFFFFF;
+            color: var(--uk-ink);
+            box-shadow: var(--uk-shadow-xs);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .content-main {
+            padding: 0 1.85rem 2.75rem;
+            flex: 1 1 auto;
+        }
 
         @media (max-width: 991.98px) {
             .sidebar {
                 left: calc(-1 * var(--sidebar-width) - 16px);
-                border-radius: 0 24px 24px 0;
             }
             .sidebar.active { left: 0 !important; }
             .sidebar .nav-link.active {
                 border-radius: 9999px;
-                margin-right: .7rem;
+                margin-right: 1rem;
             }
             .sidebar .nav-link.active::before,
             .sidebar .nav-link.active::after { display: none !important; }
             .content-wrapper { margin-left: 0 !important; width: 100% !important; }
-            .btn-float-toggle { display: none !important; }
-            .topbar { padding: 0 1.1rem; height: 66px; }
-            .content-main { padding: 1.25rem 1rem 2rem; }
+            .page-topbar { padding: 1.15rem 1rem .9rem; }
+            .page-topbar-title { font-size: 1.35rem; }
+            .content-main { padding: 0 1rem 2rem; }
         }
     </style>
 </head>
@@ -401,13 +431,18 @@
         <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
         <!-- Sidebar Desktop & Mobile Drawer -->
-        <nav class="sidebar" id="sidebar" aria-label="Menu Navigasi Utama">
-            <button id="toggle-sidebar" class="btn-float-toggle" aria-label="Ciutkan menu">
-                <i class="bi bi-chevron-left" id="toggle-icon"></i>
-            </button>
-
+        <nav class="sidebar" id="sidebar" aria-label="Menu Admin UKK">
             <div class="sidebar-brand">
-                <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+                <button id="toggle-sidebar" type="button" class="btn-sidebar-toggle d-none d-lg-inline-flex" aria-label="Ciutkan sidebar">
+                    <span class="material-symbols-outlined" id="toggle-icon" aria-hidden="true">chevron_left</span>
+                </button>
+                <button id="btn-mobile-close" type="button" class="btn-sidebar-toggle d-lg-none" aria-label="Tutup menu">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+
+                <span class="brand-mark">
+                    <span class="material-symbols-outlined" aria-hidden="true">school</span>
+                </span>
                 <div class="brand-copy">
                     <span class="brand-title">E-UKK TSM</span>
                     <span class="brand-sub">SMK Islam 1 Blitar</span>
@@ -429,69 +464,69 @@
                 <div class="nav flex-column">
                     <div class="section-label">Utama</div>
                     <a href="<?= base_url('dashboard') ?>" class="nav-link <?= (url_is('dashboard*') ? 'active' : '') ?>">
-                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
                         <span class="nav-text">Dashboard</span>
                     </a>
 
                     <?php if (session()->get('role') == 'admin'): ?>
                         <div class="section-label">Konfigurasi</div>
                         <a href="<?= base_url('event') ?>" class="nav-link <?= (url_is('event*') ? 'active' : '') ?>">
-                            <i class="bi bi-calendar-check"></i>
+                            <span class="material-symbols-outlined" aria-hidden="true">event_note</span>
                             <span class="nav-text">Session Event</span>
                         </a>
 
                         <div class="section-label">Data Master</div>
                         <a href="<?= base_url('pos') ?>" class="nav-link <?= (url_is('pos*') ? 'active' : '') ?>">
-                            <i class="bi bi-door-open"></i>
+                            <span class="material-symbols-outlined" aria-hidden="true">garage</span>
                             <span class="nav-text">Daftar Pos</span>
                         </a>
                         <a href="<?= base_url('elemen') ?>" class="nav-link <?= (url_is('elemen*') ? 'active' : '') ?>">
-                            <i class="bi bi-list-check"></i>
+                            <span class="material-symbols-outlined" aria-hidden="true">checklist</span>
                             <span class="nav-text">Elemen Nilai</span>
                         </a>
                         <a href="<?= base_url('siswa') ?>" class="nav-link <?= (url_is('siswa*') ? 'active' : '') ?>">
-                            <i class="bi bi-people"></i>
+                            <span class="material-symbols-outlined" aria-hidden="true">school</span>
                             <span class="nav-text">Peserta Siswa</span>
                         </a>
                         <a href="<?= base_url('jadwal') ?>" class="nav-link <?= (url_is('jadwal*') ? 'active' : '') ?>">
-                            <i class="bi bi-calendar2-week"></i>
+                            <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
                             <span class="nav-text">Jadwal Siswa</span>
                         </a>
                         <a href="<?= base_url('penguji') ?>" class="nav-link <?= (url_is('penguji*') ? 'active' : '') ?>">
-                            <i class="bi bi-person-gear"></i>
+                            <span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span>
                             <span class="nav-text">Manajemen User</span>
                         </a>
                         <a href="<?= base_url('plotting') ?>" class="nav-link <?= (url_is('plotting*') ? 'active' : '') ?>">
-                            <i class="bi bi-person-workspace"></i>
-                            <span class="nav-text">Plotting</span>
+                            <span class="material-symbols-outlined" aria-hidden="true">assignment_ind</span>
+                            <span class="nav-text">Plotting Penguji</span>
                         </a>
                         <a href="<?= base_url('soalteori') ?>" class="nav-link <?= (url_is('soalteori*') ? 'active' : '') ?>">
-                            <i class="bi bi-file-earmark-text"></i>
+                            <span class="material-symbols-outlined" aria-hidden="true">quiz</span>
                             <span class="nav-text">Soal Teori</span>
                         </a>
                     <?php endif; ?>
 
                     <div class="section-label">Pelaksanaan</div>
                     <a href="<?= base_url('monitoring/matriks') ?>" class="nav-link <?= (url_is('monitoring/matriks*') ? 'active' : '') ?>">
-                        <i class="bi bi-speedometer2"></i>
+                        <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
                         <span class="nav-text">Monitoring Nilai</span>
                     </a>
 
                     <?php if (session()->get('role') == 'admin'): ?>
                         <a href="<?= base_url('pengawasan') ?>" class="nav-link <?= (url_is('pengawasan*') ? 'active' : '') ?>">
-                            <i class="bi bi-eye-fill"></i>
-                            <span class="nav-text">Pengawasan Ujian</span>
+                            <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                            <span class="nav-text">Pengawasan Teori</span>
                         </a>
                         <a href="<?= base_url('nilai_teori') ?>" class="nav-link <?= (url_is('nilai_teori*') ? 'active' : '') ?>">
-                            <i class="bi bi-journal-check"></i>
+                            <span class="material-symbols-outlined" aria-hidden="true">grading</span>
                             <span class="nav-text">Nilai Teori</span>
                         </a>
                         <a href="<?= base_url('laporan') ?>" class="nav-link <?= (url_is('laporan*') ? 'active' : '') ?>">
-                            <i class="bi bi-printer"></i>
+                            <span class="material-symbols-outlined" aria-hidden="true">assessment</span>
                             <span class="nav-text">Rekap Nilai</span>
                         </a>
                         <a href="<?= base_url('dokumentasi') ?>" class="nav-link <?= (url_is('dokumentasi*') ? 'active' : '') ?>">
-                            <i class="bi bi-image"></i>
+                            <span class="material-symbols-outlined" aria-hidden="true">photo_library</span>
                             <span class="nav-text">Dokumentasi</span>
                         </a>
                     <?php endif; ?>
@@ -499,8 +534,24 @@
             </div>
 
             <div class="sidebar-footer">
-                <a href="javascript:void(0)" onclick="logoutConfirm()" class="nav-link">
-                    <i class="bi bi-box-arrow-left"></i>
+                <!-- Subtle Stitch dot-matrix motif -->
+                <svg aria-hidden="true" viewBox="0 0 200 44" class="sidebar-motif">
+                    <g fill="#E8F1EE" opacity="0.35">
+                        <circle cx="14" cy="12" r="1.5"></circle><circle cx="26" cy="12" r="1.5"></circle><circle cx="38" cy="12" r="1.5"></circle><circle cx="50" cy="12" r="1.5"></circle><circle cx="62" cy="12" r="1.5"></circle>
+                        <circle cx="20" cy="20" r="1.5"></circle><circle cx="32" cy="20" r="1.5"></circle><circle cx="44" cy="20" r="1.5"></circle><circle cx="56" cy="20" r="1.5"></circle><circle cx="68" cy="20" r="1.5"></circle>
+                        <circle cx="96" cy="14" r="1.5"></circle><circle cx="108" cy="14" r="1.5"></circle><circle cx="120" cy="14" r="1.5"></circle><circle cx="132" cy="14" r="1.5"></circle><circle cx="144" cy="14" r="1.5"></circle>
+                        <circle cx="102" cy="22" r="1.5"></circle><circle cx="114" cy="22" r="1.5"></circle><circle cx="126" cy="22" r="1.5"></circle><circle cx="138" cy="22" r="1.5"></circle><circle cx="150" cy="22" r="1.5"></circle>
+                        <circle cx="140" cy="30" r="1.5"></circle><circle cx="152" cy="30" r="1.5"></circle><circle cx="164" cy="30" r="1.5"></circle><circle cx="176" cy="30" r="1.5"></circle>
+                    </g>
+                    <g stroke="#D4A434" fill="#D4A434" stroke-width="1.2">
+                        <path d="M 32 20 Q 68 4 108 14" fill="none" opacity="0.85"></path>
+                        <path d="M 108 14 Q 134 28 164 30" fill="none" opacity="0.85"></path>
+                        <circle cx="32" cy="20" r="2.5"></circle><circle cx="108" cy="14" r="2.5"></circle><circle cx="164" cy="30" r="2.5"></circle>
+                    </g>
+                </svg>
+
+                <a href="javascript:void(0)" onclick="logoutConfirm()" class="btn-sidebar-logout">
+                    <span class="material-symbols-outlined" aria-hidden="true">logout</span>
                     <span class="nav-text">Keluar</span>
                 </a>
             </div>
@@ -508,42 +559,26 @@
 
         <!-- Main Wrapper -->
         <div class="content-wrapper">
-            <header class="topbar">
-                <div class="d-flex align-items-center gap-3">
-                    <button class="btn btn-white btn-icon d-lg-none" id="btn-mobile-toggle" aria-label="Buka menu">
-                        <i class="bi bi-list fs-5"></i>
+            <header class="page-topbar">
+                <div class="d-flex align-items-center gap-3 min-w-0">
+                    <button type="button" class="btn-mobile-menu d-lg-none" id="btn-mobile-toggle" aria-label="Buka menu navigasi">
+                        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
                     </button>
-                    <div class="topbar-greet d-none d-sm-flex">
-                        <span class="tb-label">Selamat datang kembali,</span>
-                        <span class="tb-name"><?= esc(session()->get('nama_lengkap') ?? 'Pengguna') ?></span>
+                    <div class="min-w-0">
+                        <h1 class="page-topbar-title"><?= url_is('dashboard*') ? 'Selamat datang, ' . esc(session()->get('nama_lengkap') ?? 'Admin') : ($title ?? 'Dashboard') ?></h1>
+                        <p class="page-topbar-sub"><?= date('d M Y') ?> · SMK Islam 1 Blitar · E-UKK Teknik Sepeda Motor</p>
                     </div>
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
-                    <span class="tb-chip d-none d-md-inline-flex uk-mono">
-                        <i class="bi bi-calendar3 text-muted"></i>
-                        <?= date('d M Y') ?>
-                    </span>
-                    <span class="tb-chip">
-                        <span class="uk-dot" aria-hidden="true"></span>
-                        <span class="badge-role-text text-muted fw-normal">Role</span>
-                        <span class="text-primary fw-bold"><?= strtoupper(session()->get('role') ?? '-') ?></span>
+                    <span class="role-pill">
+                        <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+                        <span><?= strtoupper(session()->get('role') ?? 'USER') ?> · <?= esc(session()->get('nama_lengkap') ?? 'Panitia') ?></span>
                     </span>
                 </div>
             </header>
 
             <main class="content-main">
-                <div class="uk-page-head">
-                    <div>
-                        <h1 class="uk-page-title"><?= $title ?? 'Dashboard' ?></h1>
-                        <ol class="uk-breadcrumb">
-                            <li><a href="<?= base_url('dashboard') ?>">Home</a></li>
-                            <li class="sep"><i class="bi bi-chevron-right"></i></li>
-                            <li class="current"><?= $title ?? 'Dashboard' ?></li>
-                        </ol>
-                    </div>
-                </div>
-
                 <div class="content-body">
                     <?= $this->renderSection('content') ?>
                 </div>
@@ -551,38 +586,38 @@
         </div>
     </div>
 
-    <!-- Mobile Bottom Navigation Bar -->
+    <!-- Mobile Bottom Navigation Bar (Stitch Dark Slate-Teal + Gold Pill) -->
     <nav class="uk-bottom-bar" aria-label="Navigasi Cepat Mobile">
         <ul class="uk-bottom-bar-nav">
             <li class="uk-bottom-bar-item">
                 <a href="<?= base_url('dashboard') ?>" class="uk-bottom-link <?= (url_is('dashboard*') ? 'active' : '') ?>">
-                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
                     <span>Beranda</span>
                 </a>
             </li>
             <?php if (session()->get('role') == 'admin'): ?>
                 <li class="uk-bottom-bar-item">
                     <a href="<?= base_url('siswa') ?>" class="uk-bottom-link <?= (url_is('siswa*') ? 'active' : '') ?>">
-                        <i class="bi bi-people-fill"></i>
+                        <span class="material-symbols-outlined" aria-hidden="true">school</span>
                         <span>Siswa</span>
                     </a>
                 </li>
                 <li class="uk-bottom-bar-item">
                     <a href="<?= base_url('jadwal') ?>" class="uk-bottom-link <?= (url_is('jadwal*') ? 'active' : '') ?>">
-                        <i class="bi bi-calendar-week-fill"></i>
+                        <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
                         <span>Jadwal</span>
                     </a>
                 </li>
             <?php endif; ?>
             <li class="uk-bottom-bar-item">
                 <a href="<?= base_url('monitoring/matriks') ?>" class="uk-bottom-link <?= (url_is('monitoring*') ? 'active' : '') ?>">
-                    <i class="bi bi-speedometer2"></i>
+                    <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
                     <span>Matriks</span>
                 </a>
             </li>
             <li class="uk-bottom-bar-item">
                 <a href="javascript:void(0)" onclick="logoutConfirm()" class="uk-bottom-link text-danger">
-                    <i class="bi bi-box-arrow-right"></i>
+                    <span class="material-symbols-outlined" aria-hidden="true">logout</span>
                     <span>Keluar</span>
                 </a>
             </li>
@@ -592,6 +627,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const btnMobile = document.getElementById('btn-mobile-toggle');
+            const btnMobileClose = document.getElementById('btn-mobile-close');
             const btnDesktop = document.getElementById('toggle-sidebar');
             const sidebar = document.getElementById('sidebar');
             const backdrop = document.getElementById('sidebar-backdrop');
@@ -611,6 +647,10 @@
                 });
             }
 
+            if (btnMobileClose) {
+                btnMobileClose.addEventListener('click', closeMobileSidebar);
+            }
+
             if (backdrop) {
                 backdrop.addEventListener('click', closeMobileSidebar);
             }
@@ -620,10 +660,9 @@
                     sidebar.classList.toggle('collapsed');
                     const isCollapsed = sidebar.classList.contains('collapsed');
 
-                    toggleIcon.classList.replace(
-                        isCollapsed ? 'bi-chevron-left' : 'bi-chevron-right',
-                        isCollapsed ? 'bi-chevron-right' : 'bi-chevron-left'
-                    );
+                    if (toggleIcon) {
+                        toggleIcon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
+                    }
 
                     localStorage.setItem('sidebar-state', isCollapsed ? 'small' : 'large');
                 });
@@ -640,7 +679,7 @@
             const savedState = localStorage.getItem('sidebar-state');
             if (window.innerWidth >= tabletBreakpoint && savedState === 'small') {
                 sidebar.classList.add('collapsed');
-                if (toggleIcon) toggleIcon.classList.replace('bi-chevron-left', 'bi-chevron-right');
+                if (toggleIcon) toggleIcon.textContent = 'chevron_right';
             }
         });
     </script>
@@ -705,7 +744,6 @@
                 reverseButtons: true
             }).then((result) => {
                 if (result.isConfirmed) {
-                    // Kirim POST + CSRF (hapus tidak lagi lewat GET)
                     const form = document.createElement('form');
                     form.method = 'POST';
                     form.action = url;

@@ -1,142 +1,126 @@
 <?= $this->extend('layout/penguji_layout') ?>
 
 <?= $this->section('content') ?>
-<div class="container-fluid py-2 py-md-3 px-0">
+<div class="d-flex flex-column gap-4" style="max-width: 720px; margin: 0 auto;">
 
-    <div class="mb-4">
-        <div class="uk-eyebrow">Panel Penguji</div>
-        <h1 class="fw-bold text-dark mb-1 fs-3">Halo, <?= esc(session()->get('nama_lengkap') ?? 'Penguji') ?></h1>
-        <p class="text-muted mb-0 small">Ringkasan penilaian praktik yang menjadi tanggung jawab Anda.</p>
-    </div>
+    <!-- Sapaan Personal -->
+    <section aria-label="Sapaan Penguji">
+        <h1 class="fw-bold text-dark mb-1" style="font-size: 1.55rem;">Selamat bertugas, <?= esc(session()->get('nama_lengkap') ?? 'Penguji') ?></h1>
+        <p class="text-muted small mb-0"><?= date('d M Y') ?> · Anda diplot di <?= count($pos_hari_ini ?? []) ?> POS hari ini.</p>
+    </section>
 
-    <!-- 5 Kartu Statistik Penguji (Stitch Sage & Ochre) -->
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-4">
-            <div class="uk-stat uk-stat--gold">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="uk-stat__label">Diuji Hari Ini</span>
-                    <span class="uk-stat__icon" style="width:38px;height:38px;font-size:1.05rem;"><i class="bi bi-calendar-check-fill"></i></span>
+    <!-- 5 Kartu Statistik Penguji (Exact Stitch beranda_penguji.html) -->
+    <section aria-label="Ringkasan Penilaian" class="row g-3">
+        <!-- Featured Gold Card: Diuji Hari Ini -->
+        <div class="col-12">
+            <article class="d-flex align-items-center justify-content-between gap-3 p-3 p-md-4 rounded-4" style="background: var(--uk-gold); color: var(--uk-on-gold);">
+                <div>
+                    <p class="fw-semibold mb-1" style="font-size: .85rem; color: var(--uk-on-gold);">Diuji Hari Ini</p>
+                    <p class="mb-0 fw-bold tabular-nums" style="font-family: 'Wix Madefor Display', sans-serif; font-size: 2rem; line-height: 1.1; color: var(--uk-on-gold);">
+                        <?= (int) $hari_ini ?> Siswa
+                    </p>
                 </div>
-                <div class="uk-stat__value"><?= (int) $hari_ini ?> <span class="fs-6 fw-semibold uk-stat__unit">siswa</span></div>
-                <div class="small mt-1 uk-mono" style="color: rgba(38, 25, 0, 0.72); font-size: .72rem;"><?= date('d M Y') ?></div>
-            </div>
+                <span class="d-inline-flex align-items-center justify-content-center rounded-4 flex-shrink-0" style="width: 52px; height: 52px; background: var(--uk-brand-container); color: var(--uk-gold);">
+                    <span class="material-symbols-outlined" style="font-size: 26px;" aria-hidden="true">groups</span>
+                </span>
+            </article>
         </div>
-        <div class="col-6 col-lg-4">
-            <div class="uk-stat uk-stat--dark">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="uk-stat__label">Total Siswa Diuji</span>
-                    <span class="uk-stat__icon" style="width:38px;height:38px;font-size:1.05rem;"><i class="bi bi-people-fill"></i></span>
-                </div>
-                <div class="uk-stat__value"><?= (int) $total_siswa ?> <span class="fs-6 fw-semibold uk-stat__unit">siswa</span></div>
-                <div class="small mt-1" style="color: rgba(232, 241, 238, 0.72); font-size: .72rem;"><?= (int) $jumlah_pos ?> pos aktif</div>
-            </div>
+
+        <!-- Total Diuji -->
+        <div class="col-6">
+            <article class="p-3 p-md-4 rounded-4 h-100 d-flex flex-column gap-1" style="background: var(--uk-brand-container); color: var(--uk-brand-on-container);">
+                <span class="small fw-semibold">Total Diuji</span>
+                <p class="mb-0 fw-bold text-white tabular-nums" style="font-family: 'Wix Madefor Display', sans-serif; font-size: 1.75rem; line-height: 1.15;"><?= (int) $total_siswa ?></p>
+                <span style="font-size: .76rem; opacity: .82;">Lintas <?= (int) $jumlah_pos ?> POS</span>
+            </article>
         </div>
-        <div class="col-6 col-lg-4">
-            <div class="card h-100 pg-stat pg-stat--green">
-                <div class="card-body">
-                    <div class="pg-stat__label">Sudah Selesai Dinilai</div>
-                    <div class="pg-stat__value"><?= (int) $selesai ?> <span>siswa</span></div>
-                    <div class="pg-stat__hint">Semua elemen terisi</div>
-                </div>
-            </div>
+
+        <!-- Sudah Selesai -->
+        <div class="col-6">
+            <article class="card h-100 p-3 p-md-4 d-flex flex-column gap-1">
+                <span class="small fw-semibold" style="color: var(--uk-success);">Sudah Selesai</span>
+                <p class="mb-0 fw-bold text-dark tabular-nums" style="font-family: 'Wix Madefor Display', sans-serif; font-size: 1.75rem; line-height: 1.15;"><?= (int) $selesai ?></p>
+                <span class="text-muted" style="font-size: .76rem;">Semua elemen terisi</span>
+            </article>
         </div>
-        <div class="col-6 col-lg-6">
-            <div class="card h-100 pg-stat pg-stat--amber">
-                <div class="card-body">
-                    <div class="pg-stat__label">Masih Proses Dinilai</div>
-                    <div class="pg-stat__value"><?= (int) $proses ?> <span>siswa</span></div>
-                    <div class="pg-stat__hint">Sebagian elemen sudah terisi</div>
-                </div>
-            </div>
+
+        <!-- Masih Proses -->
+        <div class="col-6">
+            <article class="card h-100 p-3 p-md-4 d-flex flex-column gap-1">
+                <span class="small fw-semibold" style="color: var(--uk-warning);">Masih Proses</span>
+                <p class="mb-0 fw-bold text-dark tabular-nums" style="font-family: 'Wix Madefor Display', sans-serif; font-size: 1.75rem; line-height: 1.15;"><?= (int) $proses ?></p>
+                <span class="text-muted" style="font-size: .76rem;">Sebagian terisi</span>
+            </article>
         </div>
-        <div class="col-12 col-lg-6">
-            <div class="card h-100 pg-stat pg-stat--red">
-                <div class="card-body">
-                    <div class="pg-stat__label">Belum Dinilai</div>
-                    <div class="pg-stat__value"><?= (int) $belum ?> <span>siswa</span></div>
-                    <div class="pg-stat__hint">Belum ada nilai masuk</div>
-                </div>
-            </div>
+
+        <!-- Belum Dinilai -->
+        <div class="col-6">
+            <article class="card h-100 p-3 p-md-4 d-flex flex-column gap-1">
+                <span class="small fw-semibold text-muted">Belum Dinilai</span>
+                <p class="mb-0 fw-bold text-dark tabular-nums" style="font-family: 'Wix Madefor Display', sans-serif; font-size: 1.75rem; line-height: 1.15;"><?= (int) $belum ?></p>
+                <span class="text-muted" style="font-size: .76rem;">Menunggu giliran</span>
+            </article>
         </div>
-    </div>
+    </section>
 
     <!-- POS Anda Hari Ini -->
-    <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center gap-2">
-            <div>
-                <h2 class="fw-bold mb-0 fs-6">POS Anda Hari Ini</h2>
-                <small class="text-muted">Langsung masuk ke daftar antrian penilaian</small>
+    <section aria-label="POS Anda Hari Ini" class="d-flex flex-column gap-2">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+            <h2 class="fw-bold mb-0 fs-5 text-dark">POS Anda Hari Ini</h2>
+            <a href="<?= base_url('penilaian/input') ?>" class="small fw-semibold text-decoration-none" style="color: var(--uk-teal);">Semua Tanggal</a>
+        </div>
+
+        <?php if (empty($pos_hari_ini)): ?>
+            <div class="card p-4 text-center">
+                <span class="material-symbols-outlined d-block mx-auto mb-2 text-muted" style="font-size: 32px;" aria-hidden="true">event_busy</span>
+                <p class="fw-semibold text-dark mb-1 small">Tidak ada jadwal penilaian hari ini</p>
+                <p class="text-muted mb-0" style="font-size: .8rem;">Silakan pilih tanggal lain melalui tombol Input Nilai.</p>
             </div>
-            <a href="<?= base_url('penilaian/input') ?>" class="btn btn-sm btn-outline-primary rounded-pill">
-                Semua Tanggal
+        <?php else: ?>
+            <?php foreach ($pos_hari_ini as $idx => $p): ?>
+                <?php $isGold = ($idx % 2 === 1); ?>
+                <a href="<?= base_url('penilaian/input?date=' . date('Y-m-d') . '&id_pos=' . $p['id_pos']) ?>"
+                    class="card p-3 d-flex flex-row align-items-center justify-content-between gap-3 text-decoration-none pg-pos-item">
+                    <div class="d-flex align-items-center gap-3 min-w-0">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                            style="width: 44px; height: 44px; background: <?= $isGold ? 'var(--uk-gold)' : 'var(--uk-brand-container)' ?>; color: <?= $isGold ? 'var(--uk-on-gold)' : 'var(--uk-gold)' ?>;">
+                            <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true"><?= $isGold ? 'bolt' : 'build' ?></span>
+                        </span>
+                        <div class="min-w-0">
+                            <p class="fw-bold text-dark mb-0 text-truncate"><?= esc($p['nama_pos']) ?></p>
+                            <p class="text-muted mb-0" style="font-size: .78rem;">Buka antrian penilaian hari ini</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-primary flex-shrink-0" aria-hidden="true">arrow_forward</span>
+                </a>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </section>
+
+    <!-- Tombol Aksi Cepat -->
+    <section aria-label="Aksi Cepat Penguji" class="row g-2">
+        <div class="col-6">
+            <a href="<?= base_url('penilaian/input') ?>" class="btn btn-primary w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2">
+                <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">edit_square</span>
+                <span>Input Nilai</span>
             </a>
         </div>
-        <div class="card-body">
-            <?php if (empty($pos_hari_ini)): ?>
-                <div class="uk-empty py-4">
-                    <div class="uk-empty__icon"><i class="bi bi-calendar-x"></i></div>
-                    <h6 class="mb-1">Tidak ada jadwal hari ini</h6>
-                    <p class="mb-0">Tidak ada jadwal penilaian untuk Anda pada tanggal <?= date('d M Y') ?>.</p>
-                </div>
-            <?php else: ?>
-                <div class="d-flex flex-wrap gap-2">
-                    <?php foreach ($pos_hari_ini as $p): ?>
-                        <a href="<?= base_url('penilaian/input?date=' . date('Y-m-d') . '&id_pos=' . $p['id_pos']) ?>"
-                            class="btn btn-primary rounded-pill px-3">
-                            <i class="bi bi-pencil-square me-1" style="color: var(--uk-gold);"></i> <?= esc($p['nama_pos']) ?>
-                        </a>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
+        <div class="col-6">
+            <a href="<?= base_url('penilaian/riwayat') ?>" class="btn btn-white border-0 shadow-sm w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2">
+                <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">history</span>
+                <span>Lihat Riwayat</span>
+            </a>
         </div>
-    </div>
-
-    <div class="d-grid d-sm-flex gap-2">
-        <a href="<?= base_url('penilaian/input') ?>" class="btn btn-gold">
-            <i class="bi bi-pencil-square me-1"></i> Input Nilai
-        </a>
-        <a href="<?= base_url('penilaian/riwayat') ?>" class="btn btn-white">
-            <i class="bi bi-clock-history me-1"></i> Lihat Riwayat
-        </a>
-    </div>
+    </section>
 </div>
 
 <style>
-    .pg-stat {
-        border-radius: 20px;
-        border-left: 4px solid var(--uk-line);
+    .pg-pos-item {
+        transition: transform .15s ease, box-shadow .15s ease;
     }
-
-    .pg-stat .card-body { padding: 1.2rem 1.25rem; }
-
-    .pg-stat__label {
-        font-size: .72rem;
-        font-weight: 700;
-        letter-spacing: .05em;
-        text-transform: uppercase;
-        color: var(--uk-muted);
-        margin-bottom: .35rem;
+    .pg-pos-item:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--uk-shadow);
     }
-
-    .pg-stat__value {
-        font-family: 'Wix Madefor Display', sans-serif;
-        font-size: 1.9rem;
-        font-weight: 700;
-        line-height: 1.1;
-        color: var(--uk-ink);
-        font-variant-numeric: tabular-nums;
-    }
-
-    .pg-stat__value span {
-        font-size: .8rem;
-        font-weight: 600;
-        color: var(--uk-faint);
-    }
-
-    .pg-stat__hint { font-size: .75rem; color: var(--uk-faint); margin-top: .3rem; }
-
-    .pg-stat--green { border-left-color: var(--uk-success); }
-    .pg-stat--amber { border-left-color: var(--uk-gold); }
-    .pg-stat--red { border-left-color: var(--uk-danger); }
 </style>
 <?= $this->endSection() ?>
