@@ -76,7 +76,9 @@ $routes->group('jadwal', ['filter' => ['auth', 'admin', 'csrf']], function ($rou
     $routes->get('/', 'Jadwal::index');
     $routes->post('store', 'Jadwal::store');
     $routes->post('update/(:num)', 'Jadwal::update/$1');
+    $routes->post('update_group/(:num)', 'Jadwal::update_group/$1');
     $routes->post('delete/(:num)', 'Jadwal::delete/$1');
+    $routes->post('delete_group/(:num)/(:segment)', 'Jadwal::delete_group/$1/$2');
     $routes->get('cetak_presensi', 'Jadwal::cetak_presensi');
     $routes->get('cetak_jadwal_kolektif', 'Jadwal::cetak_kolektif');
     // Route untuk cetak Berita Acara UKK

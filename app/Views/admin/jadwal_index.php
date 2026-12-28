@@ -26,12 +26,24 @@ $bulan = [
     '11' => 'November',
     '12' => 'Desember'
 ];
+
+$totalPeserta = array_sum(array_map('count', $jadwal));
+$masterPos = array_map(static fn ($ps) => [
+    'id_pos'   => (int) $ps['id_pos'],
+    'nama_pos' => (string) $ps['nama_pos'],
+], $pos);
+$jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 ?>
 
 <style>
     .accordion-button:not(.collapsed) {
         background-color: var(--uk-surface-container);
         color: var(--uk-brand);
+        box-shadow: none;
+    }
+
+    .accordion-button:focus {
+        border-color: transparent;
         box-shadow: none;
     }
 
@@ -47,6 +59,73 @@ $bulan = [
         border: 1px solid var(--uk-line, #e2e8f0) !important;
         border-radius: 12px !important;
         overflow: hidden;
+    }
+
+    .bg-soft-primary {
+        background-color: #eef2ff;
+    }
+
+    .jadwal-pos-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.3rem 0.55rem;
+        border: 1px solid var(--uk-line, #e2e8f0);
+        border-radius: 0.5rem;
+        background-color: #f8fafc;
+        font-size: 11px;
+        line-height: 1.2;
+    }
+
+    .jadwal-pos-chip--awal {
+        border-color: #93c5fd;
+        background-color: #eff6ff;
+    }
+
+    .jadwal-pos-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.15rem;
+        height: 1.15rem;
+        border-radius: 999px;
+        background-color: #e2e8f0;
+        color: #334155;
+        font-size: 10px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .jadwal-pos-chip--awal .jadwal-pos-num {
+        background-color: #0d6efd;
+        color: #fff;
+    }
+
+    .urutan-pos-item {
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .urutan-pos-item--awal {
+        background-color: #eff6ff !important;
+        border-color: #93c5fd !important;
+    }
+
+    #listSiswa::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    #listSiswa::-webkit-scrollbar-thumb {
+        background: #dee2e6;
+        border-radius: 10px;
+    }
+
+    .btn-white {
+        background: #fff;
+        border: 1px solid #dee2e6;
+    }
+
+    .btn-white:hover {
+        background: #f8f9fa;
     }
 </style>
 <div class="row g-4">
@@ -78,7 +157,7 @@ $bulan = [
                                     <input class="form-check-input siswa-checkbox ms-1" type="checkbox" name="id_siswa[]" value="<?= $s['id_siswa'] ?>" id="s<?= $s['id_siswa'] ?>">
                                     <label class="form-check-label ms-2 d-block" for="s<?= $s['id_siswa'] ?>">
                                         <div class="fw-bold text-dark small mb-0"><?= esc(strtoupper($s['nama_siswa'])) ?></div>
-                                        <div class="text-muted" style="font-size: 10px;"><?= $s['kelas'] ?></div>
+                                        <div class="text-muted" style="font-size: 10px;"><?= esc($s['kelas']) ?></div>
                                     </label>
                                 </div>
                             <?php endforeach; ?>
@@ -149,9 +228,9 @@ $bulan = [
 
     <div class="col-lg-8">
         <div class="card border-0 shadow-sm" style="border-radius: 15px;">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h6 class="fw-bold mb-0"><i class="bi bi-table me-2"></i>Data Jadwal Rolling</h6>
-                <span class="badge bg-light text-dark border">Total: <?= count($jadwal) ?> Baris</span>
+                <span class="badge bg-light text-dark border"><?= count($jadwal) ?> Hari &bull; <?= $totalPeserta ?> Peserta</span>
             </div>
             <div class="card-body p-0">
                 <div class="accordion shadow-sm" id="accordionJadwal">
@@ -166,20 +245,19 @@ $bulan = [
                         foreach ($jadwal as $tgl => $grupSiswa):
                             $idx++;
                             $time = strtotime($tgl);
-                            // Mengambil nama hari dan bulan berdasarkan array helper di atas
                             $nama_hari = $hari[date('l', $time)];
                             $nama_bulan = $bulan[date('m', $time)];
                             $tgl_indo = $nama_hari . ', ' . date('d', $time) . ' ' . $nama_bulan . ' ' . date('Y', $time);
                             $tgl_id = date('Ymd', $time);
                         ?>
-                            <div class="accordion-item border-0 mb-3 shadow-xs" style="border-radius: 12px; overflow: hidden;">
+                            <div class="accordion-item border-0 mb-3 shadow-xs">
                                 <h2 class="accordion-header">
                                     <button class="accordion-button <?= ($idx > 1) ? 'collapsed' : '' ?> bg-white fw-bold"
                                         type="button" data-bs-toggle="collapse" data-bs-target="#collapse<?= $tgl_id ?>">
                                         <div class="d-flex justify-content-between w-100 align-items-center">
                                             <span>
                                                 <i class="bi bi-calendar2-check-fill text-primary me-2"></i>
-                                                <?= $tgl_indo ?>
+                                                <?= esc($tgl_indo) ?>
                                             </span>
                                             <span class="badge bg-soft-primary text-primary border-primary border px-3 me-3" style="font-size: 11px;">
                                                 <?= count($grupSiswa) ?> Peserta
@@ -194,40 +272,60 @@ $bulan = [
                                                 <thead class="bg-light small text-muted">
                                                     <tr>
                                                         <th class="ps-4">PESERTA</th>
-                                                        <th class="text-center">ALUR ROLLING (URUTAN POS)</th>
-                                                        <th class="text-center" width="100px">AKSI</th>
+                                                        <th>ALUR ROLLING (URUTAN POS)</th>
+                                                        <th class="text-center" width="120px">AKSI</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     <?php foreach ($grupSiswa as $idSiswa => $dataSiswa): ?>
+                                                        <?php
+                                                        $urutanIds = array_map(
+                                                            static fn ($item) => (int) $item['id_pos'],
+                                                            $dataSiswa['detail_pos']
+                                                        );
+                                                        ?>
                                                         <tr>
                                                             <td class="ps-4">
                                                                 <div class="fw-bold text-dark"><?= esc(strtoupper($dataSiswa['nama'])) ?></div>
-                                                                <div class="text-muted small" style="font-size: 11px;"><?= $dataSiswa['kelas'] ?></div>
+                                                                <div class="text-muted small" style="font-size: 11px;"><?= esc($dataSiswa['kelas']) ?></div>
                                                             </td>
                                                             <td>
-                                                                <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                                                    <?php foreach ($dataSiswa['detail_pos'] as $p): ?>
-                                                                        <div class="position-relative text-center border rounded bg-light p-1 shadow-sm" style="min-width: 90px;">
-                                                                            <a href="javascript:void(0)"
-                                                                                data-bs-toggle="modal"
-                                                                                data-bs-target="#modalEditJadwal<?= $p['id_jadwal'] ?>"
-                                                                                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary border border-light"
-                                                                                style="font-size: 7px; padding: 2px 4px;">
-                                                                                <i class="bi bi-pencil"></i>
-                                                                            </a>
-                                                                            <div class="fw-bold text-primary" style="font-size: 9px;">URUTAN <?= $p['urutan'] ?></div>
-                                                                            <div class="text-dark fw-semibold" style="font-size: 10px;"><?= $p['nama_pos'] ?></div>
-
-                                                                        </div>
+                                                                <div class="d-flex flex-wrap gap-2 align-items-center">
+                                                                    <?php foreach ($dataSiswa['detail_pos'] as $posIdx => $p): ?>
+                                                                        <?php $isPosAwal = ((int) $p['urutan'] === 1 || $posIdx === 0); ?>
+                                                                        <span class="jadwal-pos-chip <?= $isPosAwal ? 'jadwal-pos-chip--awal' : '' ?>">
+                                                                            <span class="jadwal-pos-num"><?= (int) $p['urutan'] ?></span>
+                                                                            <span class="fw-semibold text-dark"><?= esc($p['nama_pos']) ?></span>
+                                                                            <?php if ($isPosAwal): ?>
+                                                                                <span class="badge bg-primary" style="font-size: 9px;">Awal</span>
+                                                                            <?php endif; ?>
+                                                                        </span>
                                                                     <?php endforeach; ?>
                                                                 </div>
                                                             </td>
-                                                            <td class="text-center">
-                                                                <button onclick="confirmDelete('<?= base_url('jadwal/delete_group/' . $idSiswa . '/' . $tgl) ?>')"
-                                                                    class="btn btn-sm btn-outline-danger border-0">
-                                                                    <i class="bi bi-person-x-fill"></i>
-                                                                </button>
+                                                            <td class="text-center text-nowrap">
+                                                                <div class="d-inline-flex gap-1">
+                                                                    <button type="button"
+                                                                        class="btn btn-sm btn-outline-primary btn-edit-jadwal"
+                                                                        title="Edit Jadwal"
+                                                                        aria-label="Edit jadwal <?= esc($dataSiswa['nama'], 'attr') ?>"
+                                                                        data-id-siswa="<?= (int) $idSiswa ?>"
+                                                                        data-nama="<?= esc($dataSiswa['nama'], 'attr') ?>"
+                                                                        data-kelas="<?= esc($dataSiswa['kelas'], 'attr') ?>"
+                                                                        data-tanggal="<?= esc($tgl, 'attr') ?>"
+                                                                        data-urutan="<?= esc(json_encode($urutanIds), 'attr') ?>">
+                                                                        <i class="bi bi-pencil-square"></i>
+                                                                    </button>
+                                                                    <button type="button"
+                                                                        class="btn btn-sm btn-outline-danger btn-hapus-jadwal"
+                                                                        title="Hapus Jadwal"
+                                                                        aria-label="Hapus jadwal <?= esc($dataSiswa['nama'], 'attr') ?>"
+                                                                        data-url="<?= esc(base_url('jadwal/delete_group/' . (int) $idSiswa . '/' . $tgl), 'attr') ?>"
+                                                                        data-nama="<?= esc($dataSiswa['nama'], 'attr') ?>"
+                                                                        data-tanggal-indo="<?= esc($tgl_indo, 'attr') ?>">
+                                                                        <i class="bi bi-trash3"></i>
+                                                                    </button>
+                                                                </div>
                                                             </td>
                                                         </tr>
                                                     <?php endforeach; ?>
@@ -240,92 +338,124 @@ $bulan = [
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
-
-                <style>
-                    .bg-soft-primary {
-                        background-color: #eef2ff;
-                    }
-
-                    .shadow-xs {
-                        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-                    }
-
-                    .accordion-button:focus {
-                        border-color: transparent;
-                        box-shadow: none;
-                    }
-
-                    .accordion-button:not(.collapsed) {
-                        color: #0d6efd;
-                        background-color: #f8f9fa;
-                    }
-                </style>
             </div>
         </div>
     </div>
 </div>
 
-<?php foreach ($rawJadwal as $j): ?>
-    <div class="modal fade" id="modalEditJadwal<?= $j['id_jadwal'] ?>" tabindex="-1">
-        <div class="modal-dialog">
-            <form action="<?= base_url('jadwal/update/' . $j['id_jadwal']) ?>" method="post" class="modal-content">
-                <?= csrf_field() ?>
-                <div class="modal-header">
-                    <h6 class="modal-title fw-bold">Edit Detail Jadwal</h6>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<!-- Modal Tunggal Edit Jadwal Siswa -->
+<div class="modal fade" id="modalEditJadwalSiswa" tabindex="-1" aria-labelledby="modalEditJadwalSiswaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="" method="post" id="formEditJadwalSiswa" class="modal-content border-0 shadow">
+            <?= csrf_field() ?>
+            <input type="hidden" name="tanggal_asal" id="editTanggalAsal">
+
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold" id="modalEditJadwalSiswaLabel">
+                    <i class="bi bi-pencil-square text-primary me-2"></i>Edit Jadwal Rolling Siswa
+                </h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="rounded-3 bg-light border p-3 mb-3">
+                    <div class="small text-muted mb-1">Peserta</div>
+                    <div class="fw-bold text-dark" id="editNamaSiswa">-</div>
+                    <div class="small text-muted" id="editKelasSiswa">-</div>
                 </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="small fw-bold">Siswa: <?= $j['nama_siswa'] ?></label>
-                    </div>
-                    <div class="row">
-                        <div class="col-6 mb-3">
-                            <label class="form-label small">Jam Mulai</label>
-                            <input type="time" name="jam_mulai" class="form-control" value="<?= $j['jam_mulai'] ?>" required>
-                        </div>
-                        <div class="col-6 mb-3">
-                            <label class="form-label small">Jam Selesai</label>
-                            <input type="time" name="jam_selesai" class="form-control" value="<?= $j['jam_selesai'] ?>" required>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small">Ubah Pos</label>
-                        <select name="id_pos" class="form-select">
-                            <?php foreach ($pos as $ps): ?>
-                                <option value="<?= $ps['id_pos'] ?>" <?= ($ps['id_pos'] == $j['id_pos'] ? 'selected' : '') ?>>
-                                    <?= $ps['nama_pos'] ?>
-                                </option>
+
+                <div class="mb-3">
+                    <label for="editTanggalUjian" class="form-label small fw-bold text-muted">TANGGAL PELAKSANAAN</label>
+                    <input type="date" name="tanggal_ujian" id="editTanggalUjian" class="form-control" required>
+                    <div class="form-text">Mengubah tanggal akan memindahkan seluruh urutan pos siswa ini.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="editPosAwal" class="form-label small fw-bold text-muted">POS AWAL (AUTO-ROLLING)</label>
+                    <select id="editPosAwal" class="form-select form-select-sm" <?= empty($masterPos) ? 'disabled' : '' ?>>
+                        <?php if (empty($masterPos)): ?>
+                            <option value="">Belum ada pos pada event aktif</option>
+                        <?php else: ?>
+                            <?php foreach ($masterPos as $ps): ?>
+                                <option value="<?= (int) $ps['id_pos'] ?>"><?= esc($ps['nama_pos']) ?></option>
                             <?php endforeach; ?>
-                        </select>
-                    </div>
+                        <?php endif; ?>
+                    </select>
+                    <div class="form-text">Pilih pos awal untuk memutar urutan pos secara otomatis tanpa duplikasi.</div>
                 </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary btn-sm px-4">Simpan Perubahan</button>
+
+                <div>
+                    <label class="form-label small fw-bold text-muted d-flex justify-content-between align-items-center mb-2">
+                        <span>URUTAN POS ROLLING</span>
+                        <span class="fw-normal text-muted" style="font-size: 11px;">Atur manual dengan tombol &uarr; / &darr;</span>
+                    </label>
+                    <div id="editUrutanPosList" class="d-grid gap-2"></div>
                 </div>
-            </form>
-        </div>
+            </div>
+
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" id="btnSimpanEditJadwal" class="btn btn-primary btn-sm px-4" <?= empty($masterPos) ? 'disabled' : '' ?>>
+                    <i class="bi bi-check2-circle me-1"></i>Simpan Perubahan
+                </button>
+            </div>
+        </form>
     </div>
-<?php endforeach; ?>
+</div>
 
 <script>
+    function confirmDeleteJadwal(url, namaSiswa, tglIndo) {
+        Swal.fire({
+            title: 'Hapus Jadwal Siswa?',
+            text: `Jadwal rolling atas nama ${namaSiswa} pada ${tglIndo} akan dihapus dan siswa kembali ke daftar belum terjadwal.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#BA1A1A',
+            cancelButtonColor: '#495653',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = url;
+
+                const csrf = document.createElement('input');
+                csrf.type = 'hidden';
+                csrf.name = <?= json_encode(csrf_token(), $jsonFlags) ?>;
+                csrf.value = <?= json_encode(csrf_hash(), $jsonFlags) ?>;
+                form.appendChild(csrf);
+
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
+        const masterPos = <?= json_encode($masterPos, $jsonFlags) ?>;
+        const posById = new Map(masterPos.map(pos => [Number(pos.id_pos), pos]));
+        const updateGroupBaseUrl = <?= json_encode(rtrim(base_url('jadwal/update_group'), '/'), $jsonFlags) ?>;
+
+        // 1. Fitur Generate Jadwal Rolling (Sidebar Kiri)
         const checkboxes = document.querySelectorAll('.siswa-checkbox');
         const displayCount = document.getElementById('jumlah-terpilih');
         const btnSubmit = document.getElementById('btn-submit');
         const searchInput = document.getElementById('searchSiswa');
         const limit = 10;
 
-        // Fitur Search di List Siswa
-        searchInput.addEventListener('keyup', function() {
-            const filter = searchInput.value.toLowerCase();
-            const items = document.querySelectorAll('.list-item-siswa');
-            items.forEach(item => {
-                const text = item.innerText.toLowerCase();
-                item.style.display = text.includes(filter) ? "" : "none";
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                const filter = searchInput.value.toLowerCase();
+                const items = document.querySelectorAll('.list-item-siswa');
+                items.forEach(item => {
+                    const text = item.innerText.toLowerCase();
+                    item.style.display = text.includes(filter) ? "" : "none";
+                });
             });
-        });
+        }
 
-        // Validasi Checkbox
         checkboxes.forEach(checkbox => {
             checkbox.addEventListener('change', function() {
                 const count = document.querySelectorAll('.siswa-checkbox:checked').length;
@@ -343,7 +473,6 @@ $bulan = [
                     displayCount.innerText = limit;
                 }
 
-                // Efek visual jika terpilih
                 if (this.checked) {
                     this.parentElement.classList.add('bg-primary', 'bg-opacity-10');
                 } else {
@@ -351,30 +480,198 @@ $bulan = [
                 }
             });
         });
+
+        // 2. Modal Tunggal Edit Jadwal Siswa
+        const modalEl = document.getElementById('modalEditJadwalSiswa');
+        const modalInstance = modalEl ? new bootstrap.Modal(modalEl) : null;
+        const formEdit = document.getElementById('formEditJadwalSiswa');
+        const inputTanggalAsal = document.getElementById('editTanggalAsal');
+        const inputTanggalUjian = document.getElementById('editTanggalUjian');
+        const selectPosAwal = document.getElementById('editPosAwal');
+        const elNamaSiswa = document.getElementById('editNamaSiswa');
+        const elKelasSiswa = document.getElementById('editKelasSiswa');
+        const elUrutanList = document.getElementById('editUrutanPosList');
+        const btnSimpanEdit = document.getElementById('btnSimpanEditJadwal');
+
+        let urutanSaatIni = [];
+
+        function normalizeUrutan(rawIds) {
+            const seen = new Set();
+            const result = [];
+
+            if (Array.isArray(rawIds)) {
+                rawIds.forEach(rawId => {
+                    const id = Number(rawId);
+                    if (posById.has(id) && !seen.has(id)) {
+                        seen.add(id);
+                        result.push(id);
+                    }
+                });
+            }
+
+            // Sertakan otomatis pos baru pada event aktif yang belum dimiliki siswa
+            masterPos.forEach(pos => {
+                const id = Number(pos.id_pos);
+                if (!seen.has(id)) {
+                    seen.add(id);
+                    result.push(id);
+                }
+            });
+
+            return result;
+        }
+
+        function renderUrutanList() {
+            elUrutanList.textContent = '';
+
+            if (urutanSaatIni.length === 0) {
+                const emptyBox = document.createElement('div');
+                emptyBox.className = 'alert alert-warning small mb-0 py-2';
+                emptyBox.textContent = 'Event aktif ini belum memiliki pos. Tambahkan pos terlebih dahulu.';
+                elUrutanList.appendChild(emptyBox);
+                btnSimpanEdit.disabled = true;
+                return;
+            }
+
+            btnSimpanEdit.disabled = false;
+            if (selectPosAwal) {
+                selectPosAwal.value = String(urutanSaatIni[0]);
+            }
+
+            urutanSaatIni.forEach((idPos, index) => {
+                const pos = posById.get(idPos);
+                if (!pos) return;
+
+                const row = document.createElement('div');
+                row.className = 'urutan-pos-item d-flex align-items-center justify-content-between gap-2 border rounded-3 bg-white px-3 py-2';
+                if (index === 0) {
+                    row.classList.add('urutan-pos-item--awal');
+                }
+
+                const left = document.createElement('div');
+                left.className = 'd-flex align-items-center gap-2 min-w-0';
+
+                const numBadge = document.createElement('span');
+                numBadge.className = 'badge rounded-pill ' + (index === 0 ? 'bg-primary' : 'bg-secondary');
+                numBadge.textContent = String(index + 1);
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'fw-semibold text-dark small text-truncate';
+                nameSpan.textContent = pos.nama_pos;
+
+                left.appendChild(numBadge);
+                left.appendChild(nameSpan);
+
+                if (index === 0) {
+                    const awalBadge = document.createElement('span');
+                    awalBadge.className = 'badge bg-primary bg-opacity-10 text-primary border border-primary-subtle';
+                    awalBadge.style.fontSize = '10px';
+                    awalBadge.textContent = 'Pos Awal';
+                    left.appendChild(awalBadge);
+                }
+
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'urutan_pos[]';
+                hiddenInput.value = String(idPos);
+
+                const controls = document.createElement('div');
+                controls.className = 'btn-group btn-group-sm flex-shrink-0';
+
+                const btnUp = document.createElement('button');
+                btnUp.type = 'button';
+                btnUp.className = 'btn btn-outline-secondary';
+                btnUp.title = 'Naikkan urutan';
+                btnUp.setAttribute('aria-label', `Naikkan urutan ${pos.nama_pos}`);
+                btnUp.disabled = index === 0;
+                const iconUp = document.createElement('i');
+                iconUp.className = 'bi bi-arrow-up';
+                btnUp.appendChild(iconUp);
+                btnUp.addEventListener('click', function() {
+                    if (index === 0) return;
+                    const temp = urutanSaatIni[index - 1];
+                    urutanSaatIni[index - 1] = urutanSaatIni[index];
+                    urutanSaatIni[index] = temp;
+                    renderUrutanList();
+                });
+
+                const btnDown = document.createElement('button');
+                btnDown.type = 'button';
+                btnDown.className = 'btn btn-outline-secondary';
+                btnDown.title = 'Turunkan urutan';
+                btnDown.setAttribute('aria-label', `Turunkan urutan ${pos.nama_pos}`);
+                btnDown.disabled = index === urutanSaatIni.length - 1;
+                const iconDown = document.createElement('i');
+                iconDown.className = 'bi bi-arrow-down';
+                btnDown.appendChild(iconDown);
+                btnDown.addEventListener('click', function() {
+                    if (index >= urutanSaatIni.length - 1) return;
+                    const temp = urutanSaatIni[index + 1];
+                    urutanSaatIni[index + 1] = urutanSaatIni[index];
+                    urutanSaatIni[index] = temp;
+                    renderUrutanList();
+                });
+
+                controls.appendChild(btnUp);
+                controls.appendChild(btnDown);
+
+                row.appendChild(left);
+                row.appendChild(hiddenInput);
+                row.appendChild(controls);
+                elUrutanList.appendChild(row);
+            });
+        }
+
+        if (selectPosAwal) {
+            selectPosAwal.addEventListener('change', function() {
+                const startId = Number(this.value);
+                const startIdx = masterPos.findIndex(pos => Number(pos.id_pos) === startId);
+                if (startIdx < 0) return;
+
+                const rotated = [];
+                for (let i = 0; i < masterPos.length; i++) {
+                    const posIdx = (startIdx + i) % masterPos.length;
+                    rotated.push(Number(masterPos[posIdx].id_pos));
+                }
+                urutanSaatIni = rotated;
+                renderUrutanList();
+            });
+        }
+
+        document.addEventListener('click', function(e) {
+            const btnEdit = e.target.closest('.btn-edit-jadwal');
+            if (btnEdit && modalInstance) {
+                const idSiswa = btnEdit.getAttribute('data-id-siswa');
+                const nama = btnEdit.getAttribute('data-nama') || '';
+                const kelas = btnEdit.getAttribute('data-kelas') || '';
+                const tanggal = btnEdit.getAttribute('data-tanggal') || '';
+                let parsedUrutan = [];
+                try {
+                    parsedUrutan = JSON.parse(btnEdit.getAttribute('data-urutan') || '[]');
+                } catch (err) {
+                    parsedUrutan = [];
+                }
+
+                formEdit.action = `${updateGroupBaseUrl}/${idSiswa}`;
+                elNamaSiswa.textContent = nama.toUpperCase();
+                elKelasSiswa.textContent = kelas;
+                inputTanggalAsal.value = tanggal;
+                inputTanggalUjian.value = tanggal;
+
+                urutanSaatIni = normalizeUrutan(parsedUrutan);
+                renderUrutanList();
+                modalInstance.show();
+                return;
+            }
+
+            const btnHapus = e.target.closest('.btn-hapus-jadwal');
+            if (btnHapus) {
+                const url = btnHapus.getAttribute('data-url') || '';
+                const nama = btnHapus.getAttribute('data-nama') || '';
+                const tglIndo = btnHapus.getAttribute('data-tanggal-indo') || '';
+                confirmDeleteJadwal(url, nama, tglIndo);
+            }
+        });
     });
 </script>
-
-<style>
-    #listSiswa::-webkit-scrollbar {
-        width: 5px;
-    }
-
-    #listSiswa::-webkit-scrollbar-thumb {
-        background: #dee2e6;
-        border-radius: 10px;
-    }
-
-    .shadow-xs {
-        shadow: 0 .125rem .25rem rgba(0, 0, 0, .075) !important;
-    }
-
-    .btn-white {
-        background: #fff;
-        border: 1px solid #dee2e6;
-    }
-
-    .btn-white:hover {
-        background: #f8f9fa;
-    }
-</style>
 <?= $this->endSection() ?>

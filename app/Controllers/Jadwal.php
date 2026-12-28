@@ -64,7 +64,7 @@ class Jadwal extends BaseController
         $data = [
             'title'  => 'Penjadwalan Rolling UKK',
             'siswa'  => $siswaTersedia,
-            'pos'    => $posM->findAll(),
+            'pos'    => $posM->where('id_event', $id_event)->orderBy('id_pos', 'ASC')->findAll(),
             'jadwal' => $jadwalGrouped, // Kirim data yang sudah rapi ke View
             'rawJadwal' => $rawJadwal
         ];
@@ -161,9 +161,181 @@ class Jadwal extends BaseController
 
         return redirect()->to('/jadwal')->with('success', 'Jadwal berhasil diperbarui.');
     }
+    private function isValidDate(string $tanggal): bool
+    {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+            return false;
+        }
+
+        [$tahun, $bulan, $hari] = array_map('intval', explode('-', $tanggal));
+
+        return checkdate($bulan, $hari, $tahun);
+    }
+
+    public function update_group($id_siswa)
+    {
+        $id_event = session()->get('active_event_id');
+        if (!$id_event) {
+            return redirect()->to('/event')->with('error', 'Aktifkan Event!');
+        }
+
+        $id_siswa = (int) $id_siswa;
+        $tanggalAsal = trim((string) $this->request->getPost('tanggal_asal'));
+        $tanggalBaru = trim((string) $this->request->getPost('tanggal_ujian'));
+        $urutanPosRaw = $this->request->getPost('urutan_pos');
+
+        if ($id_siswa <= 0 || !$this->isValidDate($tanggalAsal) || !$this->isValidDate($tanggalBaru)) {
+            return redirect()->back()->with('error', 'Format tanggal atau data siswa tidak valid.');
+        }
+
+        if (!is_array($urutanPosRaw) || empty($urutanPosRaw)) {
+            return redirect()->back()->with('error', 'Urutan pos tidak boleh kosong.');
+        }
+
+        $urutanPos = [];
+        foreach ($urutanPosRaw as $val) {
+            if (!is_scalar($val) || !ctype_digit((string) $val) || (int) $val <= 0) {
+                return redirect()->back()->with('error', 'Daftar urutan pos tidak valid.');
+            }
+            $urutanPos[] = (int) $val;
+        }
+
+        if (count($urutanPos) !== count(array_unique($urutanPos))) {
+            return redirect()->back()->with('error', 'Urutan pos tidak boleh duplikat.');
+        }
+
+        $posM = new \App\Models\PosModel();
+        $posValidRows = $posM->select('id_pos')
+            ->where('id_event', $id_event)
+            ->whereIn('id_pos', $urutanPos)
+            ->findAll();
+        $posValidIds = array_map(static fn ($row) => (int) $row['id_pos'], $posValidRows);
+
+        if (count($posValidIds) !== count($urutanPos)) {
+            return redirect()->back()->with('error', 'Gagal update! Terdapat pos yang tidak valid atau bukan dari event aktif.');
+        }
+
+        $jadwalLama = $this->jadwalModel->where([
+            'id_event'      => $id_event,
+            'id_siswa'      => $id_siswa,
+            'tanggal_ujian' => $tanggalAsal,
+        ])->orderBy('urutan', 'ASC')->findAll();
+
+        if (empty($jadwalLama)) {
+            return redirect()->back()->with('error', 'Data jadwal siswa tidak ditemukan.');
+        }
+
+        if ($tanggalBaru !== $tanggalAsal) {
+            $bentrok = $this->jadwalModel->where([
+                'id_event'      => $id_event,
+                'id_siswa'      => $id_siswa,
+                'tanggal_ujian' => $tanggalBaru,
+            ])->countAllResults();
+
+            if ($bentrok > 0) {
+                return redirect()->back()->with('error', 'Siswa tersebut sudah memiliki jadwal pada tanggal tujuan.');
+            }
+        }
+
+        $db = \Config\Database::connect();
+        $db->transStart();
+
+        $petaLama = [];
+        $duplikatIds = [];
+        foreach ($jadwalLama as $row) {
+            $keyPos = (int) $row['id_pos'];
+            if (!isset($petaLama[$keyPos])) {
+                $petaLama[$keyPos] = $row;
+            } else {
+                $duplikatIds[] = (int) $row['id_jadwal'];
+            }
+        }
+
+        $posTerpakai = [];
+        foreach ($urutanPos as $idx => $idPos) {
+            $urutan = $idx + 1;
+            $posTerpakai[$idPos] = true;
+
+            if (isset($petaLama[$idPos])) {
+                $this->jadwalModel->update($petaLama[$idPos]['id_jadwal'], [
+                    'tanggal_ujian' => $tanggalBaru,
+                    'urutan'        => $urutan,
+                ]);
+            } else {
+                $this->jadwalModel->insert([
+                    'id_event'      => $id_event,
+                    'id_siswa'      => $id_siswa,
+                    'id_pos'        => $idPos,
+                    'tanggal_ujian' => $tanggalBaru,
+                    'urutan'        => $urutan,
+                ]);
+            }
+        }
+
+        $idsHapus = $duplikatIds;
+        foreach ($petaLama as $idPos => $row) {
+            if (!isset($posTerpakai[$idPos])) {
+                $idsHapus[] = (int) $row['id_jadwal'];
+            }
+        }
+
+        if (!empty($idsHapus)) {
+            $this->jadwalModel->where('id_event', $id_event)
+                ->whereIn('id_jadwal', $idsHapus)
+                ->delete();
+        }
+
+        $db->transComplete();
+
+        if ($db->transStatus() === false) {
+            return redirect()->back()->with('error', 'Terjadi kesalahan sistem saat memperbarui jadwal siswa.');
+        }
+
+        return redirect()->to('/jadwal')->with('success', 'Jadwal siswa berhasil diperbarui.');
+    }
+
+    public function delete_group($id_siswa, $tanggal)
+    {
+        $id_event = session()->get('active_event_id');
+        if (!$id_event) {
+            return redirect()->to('/event')->with('error', 'Aktifkan Event!');
+        }
+
+        $id_siswa = (int) $id_siswa;
+        $tanggal = trim((string) $tanggal);
+
+        if ($id_siswa <= 0 || !$this->isValidDate($tanggal)) {
+            return redirect()->to('/jadwal')->with('error', 'Parameter jadwal tidak valid.');
+        }
+
+        $kondisi = [
+            'id_event'      => $id_event,
+            'id_siswa'      => $id_siswa,
+            'tanggal_ujian' => $tanggal,
+        ];
+
+        $jumlah = $this->jadwalModel->where($kondisi)->countAllResults();
+        if ($jumlah === 0) {
+            return redirect()->to('/jadwal')->with('error', 'Data jadwal siswa tidak ditemukan.');
+        }
+
+        $this->jadwalModel->where($kondisi)->delete();
+
+        return redirect()->to('/jadwal')->with('success', 'Jadwal siswa berhasil dihapus.');
+    }
+
     public function delete($id)
     {
-        $this->jadwalModel->delete($id);
+        $id_event = session()->get('active_event_id');
+        if (!$id_event) {
+            return redirect()->to('/event')->with('error', 'Aktifkan Event!');
+        }
+
+        $this->jadwalModel->where([
+            'id_jadwal' => (int) $id,
+            'id_event'  => $id_event,
+        ])->delete();
+
         return redirect()->to('/jadwal')->with('success', 'Jadwal dihapus.');
     }
 
